@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <time.h>
 
 void inizializzaPartita(Partita *p){
 	p->giorno_corrente = 1;                       //imposto a 1 il giorno corrente
@@ -249,7 +250,8 @@ void menuAccampamento(Partita *p){
 			printf("Giornata corrente terminata \n");
 		}else if(opz == 3){
 			//chiamo la funzione che permette di far riposare i miei naufraghi
-			//riposoNaufraghi(p);
+			riposoNaufraghi(p);
+			stampaStatoSquadra(p);
 			//chiamo la funzione che permette di procedere con la nuova giornata calcolando il nuovo valore dell'equipaggiamento e lo stato dei naufraghi
 			faseSera(p);
 			printf("Giornata corrente terminata \n");
@@ -398,13 +400,6 @@ void sbloccaMissioneFinale(Partita *p){
 
 
 void faseSera(Partita *p){
-	//prima di tutto verifico se sorgente e rete sono presenti. Se si, aggijngo un'unità di acqua e di cibo, altrimenti non succede nulla
-	if(p->sorgente == true){
-		p->magazzino.acqua++;
-	}
-	if(p->magazzino.rete == true){
-		p->magazzino.cibo++;
-	}
 	//inizializzo i miei due puntatori ausiliari per scorrere la lista dei naufraghi
 	Naufrago *aus = p->squadra; 
 	Naufrago *aus2 = NULL;
@@ -434,6 +429,15 @@ void faseSera(Partita *p){
 			aus = aus->next;
 		}
 	}
+	
+	//verifico se cisterna e rete sono presenti. Se si, aggijngo un'unità di acqua e di cibo, altrimenti non succede nulla
+	if(p->magazzino.cisterna == true){
+		p->magazzino.acqua++;
+	}
+	if(p->magazzino.rete == true){
+		p->magazzino.cibo++;
+	}
+	
 	//se la squadra ha almeno un'unitò incremento il contatore dei giorni e si passa alla giornata successiva
 	if(p->squadra != NULL){
 		p->giorno_corrente++;
@@ -441,3 +445,256 @@ void faseSera(Partita *p){
 	return;
 }
 
+
+void visualizzaStato(Partita *p){
+	Naufrago *aus = p->squadra;
+	
+	printf("STATO PARTITA: \n");
+	printf("Giorno %d di 30\n", p->giorno_corrente);  //specifico il giorno attuale
+	
+	printf("Naufraghi rimanenti: \n");
+	stampaStatoSquadra(p);
+	
+	//mostro quante unità di ogni strumento sono presenti nel magazzino
+	printf("Materiali in magazzino: %d acqua, %d cibo, %d corda, %d legna; \n", p->magazzino.acqua, p->magazzino.cibo, p->magazzino.corda, p->magazzino.legna);
+	
+	//faccio vedere quali strumenti collezionabili sono stati già trovati
+	printf("Strumenti trovati: ");
+	if(p->magazzino.chiave == true){
+		printf("Chiave del faro - ");
+	}
+	if(p->magazzino.lente == true){
+		printf("Lente del faro - ");
+	}
+	if(p->magazzino.olio == true){
+		printf("Olio della lampada -");
+	}
+	printf("\n");
+	
+	//si avvisa l'utente se ha già costruito cisterna e rete e trovato la sorgente o meno
+	if(p->sorgente == true){
+		printf("Sorgente trovata \n");
+	}else{
+		printf("Sorgente non trovata \n");
+	}
+	if(p->magazzino.cisterna == true){
+		printf("Cisterna costruita \n");
+	}else{
+		printf("Cisterna non costruita \n");
+	}
+	if(p->magazzino.rete == true){
+		printf("Rete per pesci costruita \n");
+	}else{
+		printf("Rete per pesci non costruita \n");
+	}
+	
+	return;
+}
+
+void laboratorio(Partita *p){
+	int opz, value, v2, numNaufrago;
+	
+	do{
+		printf("Menu del laboratorio: \n");
+		printf("1. Costruisci una corda \n");
+		printf("2. Crea un infuso curativo a base di erbe \n");
+		printf("3. Costruisci la rete per pesci [ATTENZIONE: costruzione singola] \n");
+		printf("4. Costruisci la cisterna per l'acqua [ATTENZIONE: costruzione singola] \n");
+		printf("5. Esci \n");
+		printf("Seleziona una delle opzioni del menu [1 - 5]: ");
+		
+		value = scanf(" %d", &opz);
+		pulisciBuffer();
+		
+		//gestione dell'errore di input nel caso di tipo di dato errato
+		if(value != 1){
+			opz = 0; //metto opz a 0 così da forzare la ripetizione del ciclo
+		}
+		
+		if(opz == 1){
+			//si è scelto di costruire una corda: prima di tutto verifico che ci siano le risorse necessarie
+			if(p->magazzino.legna >= 2){
+				//si hanno almeno due unità di legna: trasformo due unità di legna in una di corda
+				p->magazzino.legna = p->magazzino.legna - 2;
+				p->magazzino.corda++;
+				printf("Corda creata con successo \n");
+			}else{
+				//non si hanno le due di legna, quindi avviso l'utente dell'errore
+				printf("Creazione corda fallita, non si possiede la legna a sufficienza [2 unita'] \n");
+			}
+		}else if(opz == 2){
+			//si è scelto di creare l'infuso curativo
+			//controllo di avere le risorse necessarie
+			if(p->magazzino.cibo >= 2){
+				//le ho, creo l'infuso
+				p->magazzino.cibo = p->magazzino.cibo - 2;
+				bool continua = true;
+				do{
+					//si chiede all'utente di inserire l'identificatore del naufrago da curare
+					stampaStatoSquadra(p);
+					printf("Inserisci l'ID del naufrago che si vuole curare: ");
+					v2 = scanf(" %d", &numNaufrago);
+					pulisciBuffer();
+					if(v2 != 1){
+						printf("Inserire un input valido \n");
+					}else{
+						continua = cercaNaufragoCura(p, numNaufrago);
+						if(continua == true){
+							printf("Identificatore inserito non valido \n");
+						}
+					}
+					//si continua fino a quando non si trova il naufrago da curare e avviene il processo di cura
+				}while(continua == true);
+			}else{
+				printf("Creazione infuso fallita, non si possiede cibo a sufficienza [2 unita'] \n");
+			}
+		}else if(opz == 3){
+			//si è scelto di costruire la rete per pesci. Verifico se ci sono le condizioni per costruirla
+			if(p->magazzino.rete == true){
+				//si ha già la rete, la costruzione fallisce di conseguenza
+				printf("Errore, rete gia' costruita! \n");
+			}else{
+				//la rete non è ancora presente. Verifico se ho i materiali per costruirla
+				if(p->magazzino.legna >= 2 && p->magazzino.corda >= 2){
+					//li ho. posso costruire la rete
+					p->magazzino.legna = p->magazzino.legna - 2;
+					p->magazzino.corda = p->magazzino.corda - 2;
+					p->magazzino.rete = true;
+					printf("Rete per pesci costruita con successo! \n");
+				}else{
+					//non li ho, la creazione fallisce di conseguenza
+					printf("Creazione rete fallita, non si hanno le risorse necessarie [2 unita' di corda] [2 unita' di legna] \n");
+				}
+			}
+		}else if(opz == 4){
+			//si è scelto di costruire la cisterna per l'acqua. Verifico se ci sono le condizioni per costruirla
+			if(p->magazzino.cisterna == true){
+				//si ha già la cisterna, la costruzione fallisce di conseguenza
+				printf("Errore, cisterna gia' costruita! \n");
+			}else{
+				//la cisterna non è ancora presente. Verifico se ho i materiali per costruirla
+				if(p->magazzino.legna >= 4 && p->magazzino.corda >= 1){
+					//li ho. posso costruire la cisterna
+					p->magazzino.legna = p->magazzino.legna - 4;
+					p->magazzino.corda = p->magazzino.corda - 1;
+					p->magazzino.cisterna = true;
+					printf("Cisterna per l'acqua costruita con successo! \n");
+				}else{
+					//non li ho, la creazione fallisce di conseguenza
+					printf("Creazione cisterna fallita, non si hanno le risorse necessarie [1 unita' di corda] [4 unita' di legna] \n");
+				}
+			}
+		}else if(opz == 5){
+			//si ritorna al menu dell'accampamento
+			printf("Si ritorna al menu dell'accampamento \n");
+		}else{
+			//input inserito non valido: avviso l'utente con un messaggio
+			printf("Input inserito non valido \n");
+		}
+		
+	}while(opz != 5);
+	
+		
+	return;
+}
+
+void stampaStatoSquadra(Partita *p){
+	Naufrago *aus = p->squadra;
+	while(aus != NULL){
+		//per ogni naufrago vado a mostrare il suo identificatore e i suoi ps
+		printf("Naufrago %d - PS rimanenti: %d \n", aus->id, aus->salute);
+		aus = aus->next;
+	}
+	return;
+}
+
+bool cercaNaufragoCura(Partita *p, int id){
+	Naufrago *aus = p->squadra; bool notfound = true;
+	while(aus != NULL && notfound == true){
+		if(aus->id == id){
+			int cura = (rand() % 6) + 1;
+			aus->salute = aus->salute + cura;
+			if(aus->salute > MAX_SALUTE){
+				aus->salute = MAX_SALUTE;
+			}
+			printf("L'infuso di erbe cura il naufrago %d di %d PS: PS attuali del naufrago: %d \n", aus->id, cura, aus->salute);
+			notfound = false;
+		}
+		aus = aus->next;
+	}
+	return notfound;
+}
+
+void riposoNaufraghi(Partita *p){
+	Naufrago *aus = p->squadra;
+	while(aus != NULL){
+		//ad ogni naufrago sommo tre al numero di ps
+		aus->salute = aus->salute + 3;
+		if(aus->salute > MAX_SALUTE){
+			//se hanno più del numero massimo di ps, esso viene portato al tetto massimo
+			aus->salute = MAX_SALUTE;
+		}
+		aus = aus->next;
+	}
+	return;
+}
+
+void raccogliRisorse(Partita *p){
+	Naufrago *aus = p->squadra;
+	while(aus != NULL){
+		//ciclo la lista dei naufraghi. Se hanno più di due ps, possono partire in spedizione
+		if(aus->salute >= 3){
+			//estraggo il numero random da 1 a 6
+			int random = (rand() % 6) + 1;
+			//uso uno switch-case al posto di un if, sia per cambiare un po', poi anche perchè in questo caso è più elegante
+			switch(random){
+				case 1: 
+					aus->salute = aus->salute - 2;
+					printf("Il naufrago %d si e' ferito e ha perso 2 PS. Ora ha %d PS \n", aus->id, aus->salute);
+					break;
+				case 2:
+					p->magazzino.legna = p->magazzino.legna + 2;
+					printf("Il naufrago %d ha trovato 2 unita' di legna \n", aus->id);
+					break;
+				case 3:
+					p->magazzino.cibo = p->magazzino.cibo + 2;
+					printf("Il naufrago %d ha trovato 2 unita' di cibo \n", aus->id);
+					break;
+				case 4:
+					p->magazzino.acqua = p->magazzino.acqua + 2;
+					printf("Il naufrago %d ha trovato 2 unita' di acqua \n", aus->id);
+					break;
+				case 5:
+					p->magazzino.cibo = p->magazzino.cibo + 1;
+					p->magazzino.acqua = p->magazzino.acqua + 1;
+					printf("Il naufrago %d ha trovato 1 unita' di acqua e 1 unita' di cibo \n", aus->id);
+					break;
+				case 6:
+					p->magazzino.cibo = p->magazzino.cibo + 2;
+					p->magazzino.acqua = p->magazzino.acqua + 2;
+					printf("Il naufrago %d ha trovato 2 unita' di acqua e 2 unita' di cibo \n", aus->id);
+					break;
+				default:
+					break;	
+			}
+			//faccio attendere un secondo, così da dare un effetto grafico che penso essere carino, quindi sequenzialità del rientro uno dopo l'altro alla base, mostrando
+			//l'esito delle spedizioni in momenti diversi invece che tutte assieme
+			attendiSecondo();
+		}
+		aus = aus->next;
+	}
+	
+	if(p->sorgente == true){
+		p->magazzino.acqua = p->magazzino.acqua + 2;
+	}
+	
+	return;
+}
+
+void attendiSecondo(){
+	time_t inizio = time(NULL);  //time_t tipo specifico per lavorare col tempo
+	while(difftime(time(NULL), inizio) < 1){  //controllo che la differenza di tempo tra il tempo attuale e quello di partenza, restando bloccati fino a quando non passa un secondo
+		//aspetto un secondo...
+	}
+	return;
+}
