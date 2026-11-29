@@ -50,7 +50,7 @@ void rivelaFaro(Partita *p);
  * 
  * @brief Fa muovere il simbolo del naufrago in spedizione (#) dopo aver letto il comando da tastiera (w,a,s,d o r).
  * @details Inoltre, aggiorna i passi fatti e cambia lo stato delle caselle calpestate in VISITATA, e gestisce direttamente COLLINA, SENTIERO E SORGENTE
- * @param p Partita a cui fa riferimento la mappa
+ * @param p Partita di riferimento
  * @param explorer Puntatore al naufrago in spedizione
  * @return true solo se il giocatore vince al faro, false in tutti gli altri casi
  * 

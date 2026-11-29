@@ -1,6 +1,6 @@
 /**
  * @file events.h
- * @brief Dichiarazioni delle funzioni di gestione degli eventi di esplorazione.
+ * @brief Funzioni per la gestione degli eventi delle spedizioni o di tipo speciale
  * @author Zia Cristiano
  */
 
@@ -11,69 +11,23 @@
 #include "types.h"
 
 /**
- * @brief Smista e risolve l'evento associato alla casella raggiunta dal naufrago.
- * @param p Puntatore alla struttura della partita in corso.
- * @param explorer Puntatore al naufrago attualmente in spedizione.
- * @param c Puntatore alla casella su cui si trova il naufrago.
- * @return true se l'evento comporta la vittoria della partita (Faro attivato), false altrimenti.
+ * 
+ * @brief Gestisce tutti i tipi di evento che possono capitare durante la spedizione
+ * @param p Partita di riferimento
+ * @param explorer Puntatore al naufrago in spedizione
+ * @param c Casella attuale, in cui si trova il naufrago e in cui si svolge l'evento
+ * @return 0 se la spedizione prosegue, 1 se è stato vinto il Faro, 2 se è stato fallito
+ * 
  */
-bool gestisciEvento(Partita *p, Naufrago *explorer, Casella *c);
+
+int gestisciEvento(Partita *p, Naufrago *explorer, Casella *c);
 
 /**
- * @brief Gestisce l'evento casuale su una casella di tipo SPIAGGIA.
- * @param p Puntatore alla struttura della partita in corso.
- * @param explorer Puntatore al naufrago attualmente in spedizione.
- * @param c Puntatore alla casella di spiaggia.
+ * @brief Popola i 4 elementi del codice del faro
+ * @param p Partita di riferimento
+ * 
  */
-void eventoSpiaggia(Partita *p, Naufrago *explorer, Casella *c);
 
-/**
- * @brief Gestisce l'evento casuale su una casella di tipo FORESTA.
- * @param p Puntatore alla struttura della partita in corso.
- * @param explorer Puntatore al naufrago attualmente in spedizione.
- * @param c Puntatore alla casella di foresta.
- */
-void eventoForesta(Partita *p, Naufrago *explorer, Casella *c);
+void generaCodiceFaro(Partita *p);
 
-/**
- * @brief Gestisce l'evento casuale su una casella di tipo PALUDE.
- * @param p Puntatore alla struttura della partita in corso.
- * @param explorer Puntatore al naufrago attualmente in spedizione.
- * @param c Puntatore alla casella di palude.
- */
-void eventoPalude(Partita *p, Naufrago *explorer, Casella *c);
-
-/**
- * @brief Gestisce l'evento del luogo speciale RELITTO.
- * @param p Puntatore alla struttura della partita in corso.
- * @param explorer Puntatore al naufrago attualmente in spedizione.
- * @param c Puntatore alla casella del relitto.
- */
-void eventoRelitto(Partita *p, Naufrago *explorer, Casella *c);
-
-/**
- * @brief Gestisce l'evento del luogo speciale GROTTA.
- * @param p Puntatore alla struttura della partita in corso.
- * @param explorer Puntatore al naufrago attualmente in spedizione.
- * @param c Puntatore alla casella della grotta.
- */
-void eventoGrotta(Partita *p, Naufrago *explorer, Casella *c);
-
-/**
- * @brief Gestisce l'evento del luogo speciale TANA.
- * @param p Puntatore alla struttura della partita in corso.
- * @param explorer Puntatore al naufrago attualmente in spedizione.
- * @param c Puntatore alla casella della tana.
- */
-void eventoTana(Partita *p, Naufrago *explorer, Casella *c);
-
-/**
- * @brief Gestisce l'evento del luogo speciale FARO e il tentativo di attivazione.
- * @param p Puntatore alla struttura della partita in corso.
- * @param explorer Puntatore al naufrago attualmente in spedizione.
- * @param c Puntatore alla casella del faro.
- * @return true se il Faro viene attivato con successo, false altrimenti.
- */
-bool eventoFaro(Partita *p, Naufrago *explorer, Casella *c);
-
-#endif /* EVENTS_H */
+#endif 
