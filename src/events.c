@@ -392,6 +392,49 @@ void eventoTana(Partita *p, Naufrago *explorer, Casella *c){
 
 }
 
+/**
+ * @brief Gestisce la missione finale del Faro
+ * @param p Partita di riferimento
+ * @param c Casella in cui si trova il naufrago e in cui si svolge l'evento
+ * @return 0 se mancano i requisiti, 1 se la missione è stata completata, 2 se si sono esauriti i tentativi
+ */
+
+int eventoFaro(Partita *p, Casella *c){
+
+    bool faro=true;
+
+    if(!p->magazzino.olio){
+        printf("Ti manca ancora l'olio per iniziare la missione del faro...\n");
+        faro=false;
+    }
+
+    if(!p->magazzino.lente){
+        printf("Ti manca ancora la lente per iniziare la missione del faro...\n");
+        faro=false;
+    }
+
+    if(!p->magazzino.chiave){
+        printf("Ti manca ancora la chiave per iniziare la missione del faro...\n");
+        faro=false;
+    }
+
+    if(p->magazzino.legna<10){
+        printf("Ti mancano 10 pezzi di legna per iniziare la missione del faro...\n");
+        faro=false;
+    }
+
+    if(faro){
+
+        if(p->codice_faro[0] == 0) generaCodiceFaro(p);
+
+    }else{
+        return 0;
+    }
+
+}
+
+
+
 
 
 
