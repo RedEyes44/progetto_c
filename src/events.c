@@ -9,6 +9,7 @@
 #include "camp.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 
 
@@ -25,6 +26,14 @@ void generaCodiceFaro(Partita *p){
  */
 
 int lanciaDado(){ return (rand()%6)+1; }
+
+/**
+ * @brief Lancia una moneta
+ * @return Un numero tra 0 e 1
+ * 
+ */
+
+int lanciaMoneta(){ return rand()%2; }
 
 /**
  * 
@@ -118,7 +127,7 @@ bool appartieneTribonacci(int valore, int t1, int t2, int t3){
  * @brief Gestisce l'evento della palude
  * @param p Partita di riferimento
  * @param explorer Puntatore al naufrago in spedizione
- * @c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
+ * @param c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
  * 
  */
 
@@ -128,12 +137,12 @@ void eventoPalude(Partita *p, Naufrago *explorer, Casella *c){
 
     if(evento==1 || evento==2){
 
-        p->salute = p->salute - 2;
+        explorer->salute = explorer->salute - 2;
 
         printf("ATTACCO DELLE SANGUISUGHE!Il naufrago perde 2 punti vita...\n");
     }else{
 
-        p->magazzino.cibo = p->magazzino.cibo + 2;
+        p->magazzino.cibo = p->magazzino.cibo + 1;
 
         printf("CASSA TROVATA! Ottenuti +2 di cibo\n");
     }
@@ -147,7 +156,7 @@ void eventoPalude(Partita *p, Naufrago *explorer, Casella *c){
  * @brief Gestisce l'evento della spiaggia
  * @param p Partita di riferimento
  * @param explorer Puntatore al naufrago in spedizione
- * @c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
+ * @param c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
  * 
  */
 
@@ -201,6 +210,8 @@ void eventoSpiaggia(Partita *p, Naufrago *explorer, Casella *c){
 
             printf("NUOVO NAUFRAGO TROVATO!\n");
 
+            aggiungiNaufrago(p); //!!REGOLARE SALUTE NAUFRAGO
+
             break;
         } 
     }
@@ -213,7 +224,7 @@ void eventoSpiaggia(Partita *p, Naufrago *explorer, Casella *c){
  * @brief Gestisce l'evento della foresta
  * @param p Partita di riferimento
  * @param explorer Puntatore al naufrago in spedizione
- * @c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
+ * @param c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
  * 
  */
 
@@ -222,9 +233,166 @@ void eventoForesta(Partita *p, Naufrago *explorer, Casella *c){
 
     int evento = lanciaDado();
 
+    switch(evento){
+
+        case 1:{
+            
+            printf("ALBERO DA FRUTTO TROVATO! +2 cibo\n");
+            p->magazzino.cibo = p->magazzino.cibo + 2;
+
+            break;
+        }
+
+        case 2:{
+
+            printf("ALBERO CADUTO TROVATO! +3 legna\n");
+            p->magazzino.legna = p->magazzino.legna + 3;
+            
+            break;
+        }
+
+        case 3:{
+            
+            printf("ATTENZIONE, SCIMMIE LADRUNCOLE! \n");
+
+            if(lanciaMoneta()==0){
+                printf("OTTIMO! Le scimmie si sono spaventate e sono scappate\n");
+            }
+            else{
+
+                printf("Le scimmie hanno rubato delle risorse! -2 cibo\n");
+                togliRisorsa(&p->magazzino.cibo, 2);
+            }
+
+
+            break;
+            
+        }
+
+        case 4:{
+
+            printf("ATTENZIONE, CINGHIALE!\n");
+
+            if(combatti(explorer,"Il Cinghiale",3,2)){
+                printf("CINGHIALE UCCISO! +4 cibo\n");
+                p->magazzino.cibo = p->magazzino.cibo + 4;
+            }
+            
+
+            break;
+        } 
+
+        case 5:{
+
+            printf("ATTENZIONE! SERPENTE!\n");
+
+            if(combatti(explorer, "Il Serpente",3,3)) printf("SERPENTE SCONFITTO!\n");
+
+            
+            break;
+        } 
+
+        case 6:{
+
+            printf("ATTENZIONE! ROVI SPINOSI. Il naufrago perde 2 punti salute ma ottiene 1 di legna..\n");
+            p->magazzino.legna = p->magazzino.legna + 1;
+            explorer->salute = explorer->salute - 2;
+            
+            break;
+        } 
+    }
+
     c->evento_completato = true;
 
 }
+
+/**
+ * @brief Gestisce l'evento speciale del Relitto
+ * @param p Partita di riferimento
+ * @param explorer Puntatore al naufrago in spedizione
+ * @param c Casella in cui si trova il naufrago e in cui si svolge l'evento
+ * 
+ */
+
+void eventoRelitto(Partita *p, Naufrago *explorer, Casella *c){
+
+    printf("**INGRESSO NEL RELITTO**\nATTENZIONE, LO SCAFO E' INSTABILE! Il naufrago perde 2 punti vita...\n");
+
+    explorer->salute = explorer->salute - 2;
+
+    if(explorer->salute>0){
+
+        printf("VITTORIA! HAI TROVATO UN OGGETTO SPECIALE: **olio**\nInoltre, +3 legna\n");
+        p->magazzino.olio = true;
+        p->magazzino.legna = p->magazzino.legna + 3;
+        c->evento_completato = true;
+        controllaOggettiChiave(p);
+
+    }
+
+}
+
+/**
+ * @brief Gestisce l'evento speciale della Grotta
+ * @param p Partita di riferimento
+ * @param explorer Puntatore al naufrago in spedizione
+ * @param c Casella in cui si trova il naufrago e in cui si svolge l'evento
+ * 
+ */
+
+void eventoGrotta(Partita *p, Naufrago *explorer, Casella *c){
+
+    printf("**INGRESSO NELLA GROTTA**\n");
+    int numero = (rand()%500)+1;
+
+    printf("**Il numero %d fa parte della sequenza di Tribonacci?** Inserisci [Si/No] o [s/n]\n", numero);
+
+    char risposta[10];
+
+    scanf("%s", risposta); //!!VALIDAZIONE INPUT DA FARE IN UTILS.C
+
+    bool ok;
+
+    if(strcmp(risposta,"S")) ok=true;
+    else ok=false;
+
+    bool verita = appartieneTribonacci(numero, 0, 0, 1);
+
+    if(verita==ok){
+        printf("VITTORIA! HAI TROVATO UN OGGETTO SPECIALE: **lente**\n");
+        p->magazzino.lente = true;
+        c->evento_completato = true;
+        controllaOggettiChiave(p);
+    }else{
+        printf("\nATTENZIONE! La grotta crolla parzialmente, il naufrago perde 3 punti salute\n");
+        explorer->salute = explorer->salute - 3;
+    }
+
+
+}
+
+/**
+ * @brief Gestisce l'evento speciale della Tana del Giaguaro
+ * @param p Partita di riferimento
+ * @param explorer Puntatore al naufrago in spedizione
+ * @param c Casella in cui si trova il naufrago e in cui si svolge l'evento
+ * 
+ */
+
+void eventoTana(Partita *p, Naufrago *explorer, Casella *c){
+
+    printf("**INGRESSO NELLA TANA DEL GIAGUARO**\n");
+    if(combatti(explorer, "Il Giaguaro", 4, 4)){
+        printf("VITTORIA! HAI TROVATO UN OGGETTO SPECIALE: **chiave**\nInoltre, +4 cibo\n");
+        p->magazzino.chiave = true;
+        p->magazzino.cibo = p->magazzino.cibo + 4;
+        c->evento_completato = true;
+        controllaOggettiChiave(p);
+    }
+
+}
+
+
 
 
 
