@@ -118,7 +118,7 @@ bool appartieneTribonacci(int valore, int t1, int t2, int t3){
 
     int prossimo = t1 + t2 + t3;
 
-    return appartieneFibonacci(valore, t2, t3, prossimo);
+    return appartieneTribonacci(valore, t2, t3, prossimo);
 
 
 }
@@ -127,7 +127,7 @@ bool appartieneTribonacci(int valore, int t1, int t2, int t3){
  * @brief Gestisce l'evento della palude
  * @param p Partita di riferimento
  * @param explorer Puntatore al naufrago in spedizione
- * @param c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
+ * @param c Casella in cui si trova il naufrago e in cui si svolge l'evento
  * 
  */
 
@@ -144,7 +144,7 @@ void eventoPalude(Partita *p, Naufrago *explorer, Casella *c){
 
         p->magazzino.cibo = p->magazzino.cibo + 1;
 
-        printf("CASSA TROVATA! Ottenuti +2 di cibo\n");
+        printf("CASSA TROVATA! Ottenuti +1 di cibo\n");
     }
 
     c->evento_completato = true;
@@ -156,7 +156,7 @@ void eventoPalude(Partita *p, Naufrago *explorer, Casella *c){
  * @brief Gestisce l'evento della spiaggia
  * @param p Partita di riferimento
  * @param explorer Puntatore al naufrago in spedizione
- * @param c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
+ * @param c Casella in cui si trova il naufrago e in cui si svolge l'evento
  * 
  */
 
@@ -224,7 +224,7 @@ void eventoSpiaggia(Partita *p, Naufrago *explorer, Casella *c){
  * @brief Gestisce l'evento della foresta
  * @param p Partita di riferimento
  * @param explorer Puntatore al naufrago in spedizione
- * @param c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
+ * @param c Casella in cui si trova il naufrago e in cui si svolge l'evento
  * 
  */
 
@@ -353,7 +353,7 @@ void eventoGrotta(Partita *p, Naufrago *explorer, Casella *c){
 
     bool ok;
 
-    if(strcmp(risposta,"S")) ok=true;
+    if(strcmp(risposta[0],"S")==0) ok=true;
     else ok=false;
 
     bool verita = appartieneTribonacci(numero, 0, 0, 1);
@@ -427,10 +427,106 @@ int eventoFaro(Partita *p, Casella *c){
 
         if(p->codice_faro[0] == 0) generaCodiceFaro(p);
 
+        for(int i=1;i<=MAX_TENTATIVI_FARO;i++){
+            printf("**TENTATIVO %d su %d**\n", i, MAX_TENTATIVI_FARO);
+            int tentativo[DIM_CODICE_FARO] = {1,2,3,4}; //!!lettura in utils da fare
+
+            bool usatoSegreto[DIM_CODICE_FARO] = {false}, usatoTentativo[DIM_CODICE_FARO] = {false};
+            int postoGiusto = 0, postoSbagliato = 0;
+
+            for(int j=0;j<DIM_CODICE_FARO;j++){
+                if(tentativo[j]==p->codice_faro[j]){
+                    postoGiusto++;
+                    usatoSegreto[j] = true;
+                    usatoTentativo[j] = true;
+                }
+
+                if(postoGiusto==DIM_CODICE_FARO){
+                    c->evento_completato = true;
+                    p->vittoria=true;
+                    printf("VITTORIA!\n"); //!!messaggio di vittoria con il giorno corrente e l'elenco dei naufraghi sopravvissuti
+                    return 1;
+                }
+            }
+
+                for(int k=0;k<DIM_CODICE_FARO;k++){
+                    if(!usatoTentativo[k]){
+                        for(int h=0;h<DIM_CODICE_FARO;h++){
+                            if(!usatoSegreto[h] && tentativo[k]==p->codice_faro[h]){
+                                postoSbagliato++;
+                                usatoSegreto[h] = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+            printf("**ESITO TENTATIVO** Cifre giuste al posto giusto --> %d   Cifre giuste al posto sbagliato --> %d\n", postoGiusto, postoSbagliato);
+
+        }
+
+        p->magazzino.legna = p->magazzino.legna - 10;
+        printf("**MISSIONE FALLITA** Sono terminati i tentativi e il meccanismo non si è sbloccato. Persi 10 pezzi di legna...\n");
+        return 2;
+
     }else{
         return 0;
     }
 
+}
+
+int gestisciEvento(Partita *p, Naufrago *explorer, Casella *c){
+    if(p==NULL || explorer==NULL || c==NULL)
+        return 0;
+
+    int esito=0;
+
+    switch(c->terreno){
+        case PALUDE:{
+            eventoPalude(p, explorer,c);
+            break;
+        }
+
+        case SPIAGGIA:{
+            eventoSpiaggia(p, explorer, c);
+            break;
+        }
+
+        case FORESTA:{
+            eventoForesta(p, explorer, c);
+            break;
+        }
+
+        case RELITTO:{
+            eventoRelitto(p, explorer, c);
+            break;
+        }
+
+        case GROTTA:{
+            eventoGrotta(p, explorer, c);    
+            break;
+        }
+
+        case TANA:{
+            eventoTana(p, explorer, c);
+            break;
+        }
+
+        case FARO:{
+            esito = eventoFaro(p,c);
+            break;
+        }
+
+        default:{
+
+            break;
+        }
+
+    }
+
+    if(explorer->salute < 0) explorer->salute=0;
+
+    return esito;
 }
 
 
