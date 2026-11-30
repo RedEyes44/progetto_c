@@ -114,4 +114,118 @@ bool appartieneTribonacci(int valore, int t1, int t2, int t3){
 
 }
 
+/**
+ * @brief Gestisce l'evento della palude
+ * @param p Partita di riferimento
+ * @param explorer Puntatore al naufrago in spedizione
+ * @c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
+ * 
+ */
+
+void eventoPalude(Partita *p, Naufrago *explorer, Casella *c){
+
+    int evento = lanciaDado();
+
+    if(evento==1 || evento==2){
+
+        p->salute = p->salute - 2;
+
+        printf("ATTACCO DELLE SANGUISUGHE!Il naufrago perde 2 punti vita...\n");
+    }else{
+
+        p->magazzino.cibo = p->magazzino.cibo + 2;
+
+        printf("CASSA TROVATA! Ottenuti +2 di cibo\n");
+    }
+
+    c->evento_completato = true;
+
+
+}
+
+/**
+ * @brief Gestisce l'evento della spiaggia
+ * @param p Partita di riferimento
+ * @param explorer Puntatore al naufrago in spedizione
+ * @c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
+ * 
+ */
+
+
+void eventoSpiaggia(Partita *p, Naufrago *explorer, Casella *c){
+
+    int evento = lanciaDado();
+
+    switch(evento){
+
+        case 1:{
+            printf("Terreno sabbioso e con conchiglie, per ora nessun pericolo...\n");
+            break;
+        }
+
+        case 2:{
+            printf("GRANCHI TROVATI! +2 cibo\n");
+            p->magazzino.cibo = p->magazzino.cibo + 2;
+            break;
+        }
+
+        case 3:{
+            printf("LEGNA SPIAGGIATA TROVATA! +2 legna\n");
+            p->magazzino.legna = p->magazzino.legna + 2;
+            break;
+        }
+
+        case 4:{
+
+            printf("BARILE GALLEGGIANTE TROVATO! +1 corda e +1 cibo\n");
+            p->magazzino.corda = p->magazzino.corda + 1;
+            p->magazzino.cibo =  p->magazzino.cibo + 1;
+
+            break;
+        } 
+
+        case 5:{
+
+            printf("PERICOLO! SCOGLI TAGLIENTI!\n");
+
+            int danno = lanciaDado();
+
+            explorer->salute = explorer->salute - danno;
+
+            printf("Il naufrago perde %d punti vita...\n", danno);
+
+            break;
+        } 
+
+        case 6:{
+
+            printf("NUOVO NAUFRAGO TROVATO!\n");
+
+            break;
+        } 
+    }
+
+    c->evento_completato = true;
+
+}
+
+/**
+ * @brief Gestisce l'evento della foresta
+ * @param p Partita di riferimento
+ * @param explorer Puntatore al naufrago in spedizione
+ * @c Casella in cui si trova il naufrsgo e in cui si svolge l'evento
+ * 
+ */
+
+
+void eventoForesta(Partita *p, Naufrago *explorer, Casella *c){
+
+    int evento = lanciaDado();
+
+    c->evento_completato = true;
+
+}
+
+
+
 
