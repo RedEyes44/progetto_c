@@ -10,7 +10,7 @@
 char leggiChar(void);
 
 /**
- * @brief Funzione che permette di pulire dai caratteri in eccesso il contenuto del buffer
+ * @brief Funzione che permette di pulire dai caratteri in eccesso il contenuto del buffer  g
  * 
 */
 
