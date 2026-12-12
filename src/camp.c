@@ -124,7 +124,7 @@ static bool curaPossibile(Partita *p);
  * @brief Funzione che permette di poter cercare nella lista, a partire dall'id, il naufrago che si intende curare con l'infuso di erbe
  * @param p Partita, che contiene i dati della partita in corso
  * @param id l'id del naufrago da cercare
- * @return 0 se il naufrago con quell'id esiste, 1 se esso esiste ma non può essere curato perchè ha salute piena, 2 se non esiste
+ * @return 0 se il naufrago con quell'id esiste, 1 se esso esiste ma non pu? essere curato perch? ha salute piena, 2 se non esiste
  *
 */
 static int cercaNaufragoCura(Partita *p, int id);
@@ -340,7 +340,7 @@ bool menuPrincipale(Partita *p){
 			if(opz == morse[acc]){
 				acc++;
 				if(acc == 9){
-					//se il contatore raggiunge il valore 9 abilito la possibilità di usare i trucchi
+					//se il contatore raggiunge il valore 9 abilito la possibilit? di usare i trucchi
 					p->trucchi_attivi = true;
 					esci = '4';
 				}
@@ -380,13 +380,13 @@ static void mostraCrediti(void){
 static void impostaSalute(Partita *p){
 	int ps, value;
 	do{
-		printf("Inserisci il numero di ps (> 1) che i naufraghi devono avere di default ad inizio partita: ");
+		printf("Inserisci il numero di ps (>= %d) che i naufraghi devono avere di default ad inizio partita: ", SALUTE_MIN_AZIONE);
 		value = scanf("%d", &ps);
 		pulisciBuffer();
 		if(value != 1){
 			ps = -1;
 		}
-	}while(ps <= 1);
+	}while(ps < SALUTE_MIN_AZIONE);
 	//assegno come valore iniziale dei ps dei miei naufraghi quello scelto dall'utente
 	p->salute_naufraghi_iniziale = ps;
 	return;
@@ -493,7 +493,7 @@ static void menuTrucchi(Partita *p){
 		
 		//gestione dell'errore di input nel caso di tipo di dato errato
 		if(value != 1){
-			opz = 0; //metto opz a 0 così da forzare la ripetizione del ciclo
+			opz = 0; //metto opz a 0 cos? da forzare la ripetizione del ciclo
 		}
 		
 		if(opz == 1){
@@ -638,7 +638,7 @@ static void visualizzaStato(Partita *p){
 	//faccio vedere quali strumenti collezionabili sono stati gia' trovati
 	stampaStrumentiChiave(p);
 	
-	//si avvisa l'utente se ha già costruito cisterna e rete e trovato la sorgente o meno
+	//si avvisa l'utente se ha gi? costruito cisterna e rete e trovato la sorgente o meno
 	stampaExtra(p);
 	
 	return;
@@ -742,7 +742,7 @@ static void laboratorio(Partita *p){
 			if(p->magazzino.cibo >= 2){
 				//le ho, controllo se ha senso creare l'infuso
 				if(curaPossibile(p) == true){
-					//c'e' almeno un naufrago che può essere curato, quindi posso creare l'infuso
+					//c'e' almeno un naufrago che pu? essere curato, quindi posso creare l'infuso
 					p->magazzino.cibo = p->magazzino.cibo - 2;
 					int stato = 2;
 					do{
@@ -775,7 +775,7 @@ static void laboratorio(Partita *p){
 				//si ha gia' la rete, la costruzione fallisce di conseguenza
 				printf("Errore, rete gia' costruita! \n");
 			}else{
-				//la rete non è ancora presente. Verifico se ho i materiali per costruirla
+				//la rete non ? ancora presente. Verifico se ho i materiali per costruirla
 				if(p->magazzino.legna >= 2 && p->magazzino.corda >= 2){
 					//li ho. posso costruire la rete
 					p->magazzino.legna = p->magazzino.legna - 2;
@@ -788,12 +788,12 @@ static void laboratorio(Partita *p){
 				}
 			}
 		}else if(opz == 4){
-			//si è scelto di costruire la cisterna per l'acqua. Verifico se ci sono le condizioni per costruirla
+			//si ? scelto di costruire la cisterna per l'acqua. Verifico se ci sono le condizioni per costruirla
 			if(p->magazzino.cisterna == true){
-				//si ha già la cisterna, la costruzione fallisce di conseguenza
+				//si ha gi? la cisterna, la costruzione fallisce di conseguenza
 				printf("Errore, cisterna gia' costruita! \n");
 			}else{
-				//la cisterna non è ancora presente. Verifico se ho i materiali per costruirla
+				//la cisterna non ? ancora presente. Verifico se ho i materiali per costruirla
 				if(p->magazzino.legna >= 4 && p->magazzino.corda >= 1){
 					//li ho. posso costruire la cisterna
 					p->magazzino.legna = p->magazzino.legna - 4;
@@ -872,7 +872,7 @@ static void raccogliRisorse(Partita *p){
 				default:
 					break;	
 			}
-			//faccio attendere un secondo, così da dare un effetto grafico che penso essere carino, quindi sequenzialita' del rientro uno dopo l'altro alla base, mostrando
+			//faccio attendere un secondo, cos? da dare un effetto grafico che penso essere carino, quindi sequenzialita' del rientro uno dopo l'altro alla base, mostrando
 			//l'esito delle spedizioni in momenti diversi invece che tutte assieme
 			attendiSecondo();
 		}
@@ -948,30 +948,35 @@ void menuAccampamento(Partita *p){
 		
 		//gestione dell'errore di input nel caso di tipo di dato errato
 		if(value != 1){
-			opz = 0; //metto opz a 0 così da forzare la ripetizione del ciclo
+			opz = 0; //metto opz a 0 cos? da forzare la ripetizione del ciclo
 		}
 		
 		if(opz == 1){
 			//controllo che almeno un naufrago sia in condizione di intraprendere una spedizione
 			if(spedizionePossibile(p) == true){
-				//c'e' almeno un naufrago che può andare in spedizione
+				//c'e' almeno un naufrago che pu? andare in spedizione
 				bool esito = preliminareSpedizione(p);
-				if(esito == false){
+				if(esito == false && p->squadra != NULL){
 					//vuol dire che non si ha ancora chiuso il gioco
 					faseSera(p);
 					printf("Giornata corrente terminata \n");
 				}else{
-					p->vittoria = true;
+					if(esito==true) p->vittoria=true;
 				}
 			}else{
-				printf("Nessun naufrago ha i PS necessari [3] per poter intraprendere una spedizione \n");
+				printf("Nessun naufrago ha i PS necessari [%d] per poter intraprendere una spedizione \n", SALUTE_MIN_AZIONE);
 			}
 		}else if(opz == 2){
-			//chiamo la funzione che permette di raccogliere risorse nelle vicinanze dell'accampamento
-			raccogliRisorse(p);
-			//chiamo la funzione che permette di procedere con la nuova giornata calcolando il nuovo valore dell'equipaggiamento e lo stato dei naufraghi
-			faseSera(p);
-			printf("Giornata corrente terminata \n");
+			if(spedizionePossibile(p)){
+				//chiamo la funzione che permette di raccogliere risorse nelle vicinanze dell'accampamento
+				raccogliRisorse(p);
+				//chiamo la funzione che permette di procedere con la nuova giornata calcolando il nuovo valore dell'equipaggiamento e lo stato dei naufraghi
+				faseSera(p);
+				printf("Giornata corrente terminata \n");
+			}else{
+				printf("Nessun naufrago ha i PS necessari [%d] per poter raccogliere risorse \n", SALUTE_MIN_AZIONE);
+
+			}
 		}else if(opz == 3){
 			//chiamo la funzione che permette di far riposare i miei naufraghi
 			riposoNaufraghi(p);
@@ -1005,7 +1010,7 @@ void menuAccampamento(Partita *p){
 		}
 		
 	}while(opz != 6 && p->giorno_corrente <= 30 && p->vittoria == false && p->squadra != NULL);
-	//se la condizione non e' più valida vuol dire che la partita, nel bene o nel male, e' terminata. Si avvisa l'utente su come e' finita. In ogni caso libero la lista
+	//se la condizione non e' pi? valida vuol dire che la partita, nel bene o nel male, e' terminata. Si avvisa l'utente su come e' finita. In ogni caso libero la lista
 	if(p->giorno_corrente > 30){
 		printf("E' arrivato l'uragano e i naufraghi non sono sopravvissuti. Game Over. \n");
 	}else if(p->vittoria == true){

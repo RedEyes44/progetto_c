@@ -1,7 +1,7 @@
 /**
  * @file utils.h
- * @brief Funzioni di utilità del gioco
- * @author misto
+ * @brief Funzioni di utilit? del gioco
+ * @author Francesco Pop Alessandro
 */
 
 #ifndef UTILS_H

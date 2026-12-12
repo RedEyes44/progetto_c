@@ -210,7 +210,7 @@ void eventoSpiaggia(Partita *p, Naufrago *explorer, Casella *c){
 
             printf("NUOVO NAUFRAGO TROVATO!\n");
 
-            aggiungiNaufrago(p); //!!REGOLARE SALUTE NAUFRAGO
+            aggiungiNaufrago(p, SALUTE_NAUFRAGO_NUOVO); //!!REGOLARE SALUTE NAUFRAGO
 
             break;
         } 
@@ -353,7 +353,7 @@ void eventoGrotta(Partita *p, Naufrago *explorer, Casella *c){
 
     bool ok;
 
-    if(strcmp(risposta[0],"S")==0) ok=true;
+    if(risposta[0] == 'S' || risposta[0] == 's') ok=true;
     else ok=false;
 
     bool verita = appartieneTribonacci(numero, 0, 0, 1);

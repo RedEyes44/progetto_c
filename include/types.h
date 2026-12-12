@@ -13,6 +13,7 @@
 #define CENTRO_MAPPA 4 /**< Posizione dell'accampamento (4X4) */
 #define MAX_SALUTE 10 /**< Salute massima del naufrago */
 #define SALUTE_MIN_AZIONE 3 /**< Salute minima per iniziare una spedizione o raccogliere risorse */
+#define SALUTE_NAUFRAGO_NUOVO 6 /**< Salute di un nuovo naufrago trovato sulla spiaggia*/
 #define MAX_PASSI 8 /**< Numeri di passi massimi in una spedizione */
 #define MAX_GIORNI 30 /**< Massimo di giorni per finire il gioco */
 #define DIM_CODICE_FARO 4 /**< Cifre del codice del faro */

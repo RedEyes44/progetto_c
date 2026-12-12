@@ -1,3 +1,9 @@
+/**
+ * @file main.c
+ * @brief Entry point del gioco e gestione del ciclo principale tra menu e partite.
+ * @author Francesco Pop Alessandro
+ */
+
 #include <stdio.h>
 #include <time.h>
 #include <stdlib.h>
@@ -5,30 +11,11 @@
 #include "map.h"
 #include "camp.h"
 
-int main() {
+/**
+ * @brief Funzione principale che dirige il flusso di gioco
+ * @return 0 al termine dell'esecuzione
+ */
+int main(void) {
 
-    Partita p;
-
-    srand(time(NULL));
-    
-
-    //menuPrincipale(&p);
-
-
-    Naufrago test = {1, 10, NULL};
-    inizializzaPartita(&p);
-    //p.giorno_corrente = 1;
-
-    inizializzaMappa(&p);
-    
-    //start = menuPrincipale(p);
-
-    gestisciSpedizione(&p, &test);
-
-    //rivelaFaro(&p);
-    //rivelaMappa(&p);
-
-    //stampaMappa(&p, NULL, 0, 0, 0);
     return 0;
-    
 }

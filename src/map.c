@@ -508,18 +508,19 @@ bool gestisciSpedizione(Partita *p, Naufrago *explorer){
 
 				default:{
 
-					printf("Evento del Membro C su questa casella!\n");  //!!
+					int esito = gestisciEvento(p, explorer, pos);
 
+					if(esito==1) return true;
 
-					/* if (gestisciEvento(p, explorer, pos)){ 
-							p->vittoria = true;
-							return true; }*/
+					if(esito==2) return false;
 
 					if(explorer->salute<=0){
 						printf("Il naufrago è morto..\n");
 						rimuoviNaufrago(p, explorer->id);
 						return false;
 					}
+
+					break;
 				}
 
 			}
