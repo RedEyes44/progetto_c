@@ -16,4 +16,6 @@ char leggiChar(void);
 
 void pulisciBuffer(void);
 
+bool leggiSiNo(void);
+
 #endif
