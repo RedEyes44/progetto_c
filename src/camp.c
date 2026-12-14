@@ -329,6 +329,8 @@ bool menuPrincipale(Partita *p){
 		printf("Seleziona una delle opzioni del menu [1 - %c]: ", esci);
 		value = scanf(" %c", &opz);  //prendo in input il carattere, che puo' essere il numero da 1 a 3/4 o il carattere della sequenza morse
 		pulisciBuffer();
+
+		pulisciSchermo();
 		
 		//controllo se va bene l'acquisizione in input
 		if(value != 1){
@@ -490,6 +492,8 @@ static void menuTrucchi(Partita *p){
 		
 		value = scanf(" %d", &opz);
 		pulisciBuffer();
+
+		pulisciSchermo();
 		
 		//gestione dell'errore di input nel caso di tipo di dato errato
 		if(value != 1){
@@ -719,6 +723,8 @@ static void laboratorio(Partita *p){
 		
 		value = scanf(" %d", &opz);
 		pulisciBuffer();
+
+		pulisciSchermo();
 		
 		//gestione dell'errore di input nel caso di tipo di dato errato
 		if(value != 1){
@@ -930,7 +936,7 @@ static bool preliminareSpedizione(Partita *p){
 }
 
 void menuAccampamento(Partita *p){
-	int opz, value; char sicuro;
+	int opz, value;
 	
 	do{
 		printf("Menu dell'accampamento: \n");
@@ -945,6 +951,8 @@ void menuAccampamento(Partita *p){
 		
 		value = scanf(" %d", &opz);
 		pulisciBuffer();
+
+		pulisciSchermo();
 		
 		//gestione dell'errore di input nel caso di tipo di dato errato
 		if(value != 1){
@@ -991,27 +999,20 @@ void menuAccampamento(Partita *p){
 			//chiamo la funzione che permette di accedere al laboratorio per costruire equipaggiamento
 			laboratorio(p);
 		}else if(opz == 6){
-			do{
-				printf("Sei sicuro di voler uscire? Cosi' perderai tutti i progressi della partita. \nInserisci S o s per confermare la scelta, N o n per continuare la partita: ");
-				scanf(" %c", &sicuro);
-				pulisciBuffer();
-				if(sicuro != 'S' && sicuro != 's' && sicuro != 'N' && sicuro != 'n'){
-					printf("Input inserito non valido \n");
-				}
-			}while(sicuro != 'S' && sicuro != 's' && sicuro != 'N' && sicuro != 'n');
-			if(sicuro == 'N' || sicuro == 'n'){
+			printf("Sei sicuro di voler uscire? Cosi' perderai tutti i progressi della partita. [Si/No]: ");
+			if(!leggiSiNo()){
 				opz = 0;
 			}else{
 				printf("Fine partita. Ritorno al menu principale \n");
 			}
 		}else{
 			//input inserito non valido: avviso l'utente con un messaggio
-			printf("Input inserito non valido \n");
-		}
+		printf("Input inserito non valido \n");
+	}
 		
-	}while(opz != 6 && p->giorno_corrente <= 30 && p->vittoria == false && p->squadra != NULL);
+	}while(opz != 6 && p->giorno_corrente <= MAX_GIORNI && p->vittoria == false && p->squadra != NULL);
 	//se la condizione non e' pi? valida vuol dire che la partita, nel bene o nel male, e' terminata. Si avvisa l'utente su come e' finita. In ogni caso libero la lista
-	if(p->giorno_corrente > 30){
+	if(p->giorno_corrente > MAX_GIORNI){
 		printf("E' arrivato l'uragano e i naufraghi non sono sopravvissuti. Game Over. \n");
 	}else if(p->vittoria == true){
 		printf("Congratulazioni, hai vinto. Il faro e' stato riacceso e i naufraghi sono in salvo! \n");

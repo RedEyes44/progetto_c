@@ -11,7 +11,7 @@
 #include <stdlib.h>
 
 void pulisciBuffer(void){
-	int aus = getchar();
+	int aus = getchar(); 
 	while(aus != '\n' && aus != EOF){
 		aus = getchar();  //ciclo man mano i caratteri salvati nel buffer, cos? da eliminare quello che non interessa e che pu? risultare dannoso per l'esecuzione del programma
 	}
@@ -87,7 +87,7 @@ void leggiCodiceFaro(int tentativo[]){
 
 }
 
-void pulisciSchermo(){
+void pulisciSchermo(void){
 	#ifdef _WIN32
 		system("cls");
 	#else

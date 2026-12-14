@@ -10,6 +10,8 @@
 #include "types.h"
 #include "map.h"
 #include "camp.h"
+#include "events.h"
+#include "utils.h"
 
 /**
  * @brief Funzione principale che dirige il flusso di gioco

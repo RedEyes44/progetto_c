@@ -9,7 +9,6 @@
 #include "camp.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 
 
@@ -347,14 +346,7 @@ void eventoGrotta(Partita *p, Naufrago *explorer, Casella *c){
 
     printf("**Il numero %d fa parte della sequenza di Tribonacci?** Inserisci [Si/No] o [s/n]\n", numero);
 
-    char risposta[10];
-
-    scanf("%s", risposta); //!!VALIDAZIONE INPUT DA FARE IN UTILS.C
-
-    bool ok;
-
-    if(risposta[0] == 'S' || risposta[0] == 's') ok=true;
-    else ok=false;
+    bool ok = leggiSiNo();
 
     bool verita = appartieneTribonacci(numero, 0, 0, 1);
 
@@ -429,7 +421,8 @@ int eventoFaro(Partita *p, Casella *c){
 
         for(int i=1;i<=MAX_TENTATIVI_FARO;i++){
             printf("**TENTATIVO %d su %d**\n", i, MAX_TENTATIVI_FARO);
-            int tentativo[DIM_CODICE_FARO] = {1,2,3,4}; //!!lettura in utils da fare
+            int tentativo[DIM_CODICE_FARO];
+            leggiCodiceFaro(tentativo);
 
             bool usatoSegreto[DIM_CODICE_FARO] = {false}, usatoTentativo[DIM_CODICE_FARO] = {false};
             int postoGiusto = 0, postoSbagliato = 0;

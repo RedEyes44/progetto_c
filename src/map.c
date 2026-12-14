@@ -422,12 +422,14 @@ bool gestisciSpedizione(Partita *p, Naufrago *explorer){
 	int passi = 0;
 	char comando;
 
+	pulisciSchermo();
+
 	while(passi<MAX_PASSI && explorer->salute>0){  /* La spedizione continua fino a quando si hanno fatto meno di 8 passi e il naufrago è ancora vivo*/
 		stampaMappa(p, explorer, r, c, passi);
-		printf("Muoviti con (w/a/s/d) o rientra con (r): ");  //!!FUNZIONE LEGGICHAR
+		printf("Muoviti con (w/a/s/d) o rientra con (r): ");  
 		scanf(" %c", &comando);
 		
-		printf("\033[H\033[J");  //system("clear"); // Su Linux / WSL / macOS. Servono entrambe per ripulire il cmd
+		pulisciSchermo();
 
 		if(comando=='r' || comando=='R'){    /*Se la scelta è r, il naufrago rientra dalla spedizione (Il break fa uscire subito dal ciclo)*/
 			printf("Rientro all'accampamento...\n");
