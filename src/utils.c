@@ -33,7 +33,7 @@ bool leggiSiNo(){
 	char risposta[10];
 	int lettura;
 	while (true){
-		lettura = scanf(" %9s", &risposta);
+		lettura = scanf(" %9s", risposta);
 		if(lettura != 1){
 			return false;
 		}else{

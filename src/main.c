@@ -19,5 +19,30 @@
  */
 int main(void) {
 
+    Partita p;
+    srand(time(NULL));
+    pulisciSchermo();
+    bool continua = true;
+    while(continua){
+        inizializzaPartita(&p);
+        if(!menuPrincipale(&p)){
+            continua = false;
+        }else{
+            inizializzaLista(&p);
+            inizializzaMappa(&p);
+            if(p.trucco_mostra_caselle){
+                rivelaMappa(&p);
+            }
+            if(p.missione_finale){
+                rivelaFaro(&p);
+            }
+            menuAccampamento(&p);
+        }
+    }
+
+    pulisciSchermo();
+
+    printf("SEI USCITO DAL GIOCO\n");
+
     return 0;
 }
