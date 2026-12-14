@@ -1,6 +1,6 @@
 /**
  * @file utils.c
- * @brief Funzioni di utilit? del gioco
+ * @brief Funzioni di utility del gioco
  * @author Francesco Pop Alessandro
 */
 

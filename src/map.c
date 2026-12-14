@@ -359,7 +359,7 @@ void rivelaCollina(Partita *p, int r, int c){
 }
 
 /**
- * @brief Serve a controllare i sentieri effetivamente attraversati
+ * @brief Effettua effettivamente la ricorsione, ma controlla che ogni casella non sia stata gia' rivelata (ad esempio da una collina sbloccata)
  * @param p Partita a cui fa riferimento la mappa
  * @param riga Riga attuale
  * @param col Colonna attuale

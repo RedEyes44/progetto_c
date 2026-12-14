@@ -2,9 +2,9 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -Iinclude -g
 
-# Trova in automatico tutti i file .c nella cartella src/
+# File sorgenti, header (dipendenze) e file oggetto
 SRC = $(wildcard src/*.c)
-# Crea i nomi dei file oggetto (.o) corrispondenti
+DEPS = $(wildcard include/*.h)
 OBJ = $(SRC:.c=.o)
 
 # Nome dell'eseguibile
@@ -17,9 +17,13 @@ all: $(TARGET)
 $(TARGET): $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $^
 
+# Compila ogni .c nel corrispondente .o (ricompila se cambia un .h)
+%.o: %.c $(DEPS)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
 # Regola per pulire il progetto dai file compilati
 clean:
-	rm -f src/*.o $(TARGET)
+	rm -f $(OBJ) $(TARGET)
 
 # Regola per generare la documentazione
 doc:
