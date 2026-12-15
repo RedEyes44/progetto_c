@@ -245,7 +245,7 @@ char carattereCasella(Casella c){
 	else{
 
 		if(c.terreno==ACCAMPAMENTO)
-			return 'C';
+			return 'A';
 
 		if(c.terreno==SPIAGGIA)
 			carattere = 'b';
@@ -312,7 +312,7 @@ void stampaMappa(Partita *p, Naufrago *explorer, int rigaExplorer, int colExplor
 
 	}
 
-	printf("Legenda: # naufrago C Accampamento b/B Spiaggia f/F Foresta p/P Palude c/C Collina o/O Sorgente s/S Sentiero\nr/R Relitto g/G Grotta t/T Tana l/L Faro ? nascosta\n");
+	printf("Legenda: # naufrago A Accampamento b/B Spiaggia f/F Foresta p/P Palude c/C Collina o/O Sorgente s/S Sentiero\nr/R Relitto g/G Grotta t/T Tana l/L Faro ? nascosta\n");
 
 
 }
@@ -427,8 +427,10 @@ bool gestisciSpedizione(Partita *p, Naufrago *explorer){
 	while(passi<MAX_PASSI && explorer->salute>0){  /* La spedizione continua fino a quando si hanno fatto meno di 8 passi e il naufrago è ancora vivo*/
 		stampaMappa(p, explorer, r, c, passi);
 		printf("Muoviti con (w/a/s/d) o rientra con (r): ");  
-		scanf(" %c", &comando);
+		comando = leggiChar();
 		
+		if(comando=='\0') return false;
+
 		pulisciSchermo();
 
 		if(comando=='r' || comando=='R'){    /*Se la scelta è r, il naufrago rientra dalla spedizione (Il break fa uscire subito dal ciclo)*/

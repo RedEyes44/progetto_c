@@ -36,6 +36,8 @@ bool leggiSiNo(void);
 
 void leggiCodiceFaro(int tentativo[]);
 
+int leggiNaturale(void);
+
 /**
  * @brief Ripulisce il terminale, indipendentemente dal sistema operativo
  * 

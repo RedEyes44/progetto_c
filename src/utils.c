@@ -7,8 +7,10 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
-#include "types.h"
 #include <stdlib.h>
+#include "types.h"
+#include "utils.h"
+
 
 void pulisciBuffer(void){
 	int aus = getchar(); 
@@ -29,7 +31,7 @@ char leggiChar(void){
 	return comando;
 }
 
-bool leggiSiNo(){
+bool leggiSiNo(void){
 	char risposta[10];
 	int lettura;
 	while (true){
@@ -52,7 +54,7 @@ bool leggiSiNo(){
 				return false;
 			}
 
-			printf("Comando non valido , inserire [Si/No] o [s/n]");
+			printf("Comando non valido , inserire [Si/No] o [s/n]\n");
 		}
 	}
 }
@@ -63,15 +65,20 @@ void leggiCodiceFaro(int tentativo[]){
 
 	do{
 		valido=true;
-		printf("Inserire quattro cifre da 1-9 separate da uno spazio");
+		
 
-		for(int i=0 ; i<DIM_CODICE_FARO ; i++){
-			int lettura = scanf ("%d", &tentativo[i] );
-			if(lettura == EOF){
+		printf("Inserire quattro cifre da 1-9 separate da uno spazio:\n");
+
+		for(int i=0; i<DIM_CODICE_FARO; i++){
+			int lettura = scanf("%d", &tentativo[i]);
+			
+			if(lettura==EOF){
+				for(int j = 0; j < DIM_CODICE_FARO; j++) tentativo[j] = 0;
 				return;
 			}
-			if(lettura != 1 || tentativo[i]<1 || tentativo[i]>9){
-				valido=false;
+
+			if(lettura!=1 || tentativo[i]<1 || tentativo[i]>9){
+				valido = false;
 				break;
 			}
 		}
@@ -79,10 +86,50 @@ void leggiCodiceFaro(int tentativo[]){
 		pulisciBuffer();
 
 		if(!valido){
-			printf("Comando errato! -Inserire quattro cifre da 1-9 separate da uno spazio");
+			printf("Comando errato!\n");
 		}
 
 	}while(!valido);
+
+
+}
+
+int leggiNaturale(void){
+
+	char stringa[20];
+	bool ok;
+	int numero;
+
+	do{
+		ok=true;
+		numero=0;
+
+		int lettura=scanf(" %19s", stringa);
+		if(lettura!=1) return -1;
+		pulisciBuffer();
+
+		int i=0;
+
+		int cifre = 0;
+
+		while(stringa[i]!='\0' && ok){
+			if(stringa[i]>='0' && stringa[i]<='9'){
+				cifre++;
+				if(cifre>9) ok=false;
+				else numero = numero*10+(stringa[i]-'0');
+			}else{
+				ok=false;
+			}
+			i++;
+		}
+
+		if(!ok)
+			printf("Comando errato!\n");
+
+	}while(!ok);
+
+	return numero;
+
 
 
 }

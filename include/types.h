@@ -18,6 +18,7 @@
 #define MAX_GIORNI 30 /**< Massimo di giorni per finire il gioco */
 #define DIM_CODICE_FARO 4 /**< Cifre del codice del faro */
 #define MAX_TENTATIVI_FARO 8 /**< Numero massimo di tentativi */
+#define MAX_NAUFRAGHI 20 /**< Numero massimo di naufraghi che si possono settare con i trucchi */
 
 /**
  * @brief Tipi di terreno possibili per la singola casella della mappa.

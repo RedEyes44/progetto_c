@@ -7,6 +7,7 @@
 #include "events.h"
 #include "utils.h"
 #include "camp.h"
+#include "map.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -94,6 +95,7 @@ void controllaOggettiChiave(Partita *p){
 
     if(p->magazzino.olio && p->magazzino.lente && p->magazzino.chiave && !p->missione_finale){
         p->missione_finale=true;
+        rivelaFaro(p);
         printf("OGGETTI CHIAVE OTTENUTI! MISSIONE FINALE SBLOCCATA!\n");
     }
 

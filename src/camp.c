@@ -135,7 +135,7 @@ static int cercaNaufragoCura(Partita *p, int id);
  * @param n il puntatore al naufrago da curare
  *
 */
-static void curaNaufrago(Partita *p, Naufrago *n);
+static void curaNaufrago(Naufrago *n);
 
 /**
  * @brief Funzione del menu del laboratorio del magazzino, che permette di costruire oggetti e materiali a partire dall'equipaggiamento del magazzino
@@ -231,13 +231,12 @@ void aggiungiNaufrago(Partita *p, int ps){
 	
 	n->id = p->count_id_naufraghi;   //assegno come identificatore del naufrago quello del naufrago corrente
 	//controllo sui ps per verificare che non si superi il limite massimo dei ps se l'utente con i trucchi sceglie di giocare con meno ps del normale (es 5)
-	if(ps > p->salute_naufraghi_iniziale){
-		//se ps supera il valore massimo, imposto il valore massimo (succede quando si incontra un superstite, normalmente parte con 6 ps, ma se si sceglie di giocare ad esempio con massimo 5, viene uniformato al tetto)
-		n->salute = p->salute_naufraghi_iniziale;
+	if(ps > MAX_SALUTE){
+		//se ps supera il valore massimo consentito (10), viene riportato al tetto massimo
+		n->salute = MAX_SALUTE;
 	}else{
-		//assegno come salute iniziale del naufrago il valore del parametro visto che siamo dentro al tetto
 		n->salute = ps;
-	}       
+	} 
 	n->next = NULL;                  //imposto a NULL il puntatore al naufrago successivo
 	p->count_id_naufraghi++;         //incremento il contatore per l'id del naufrago successivo
 	
@@ -308,8 +307,7 @@ static Naufrago * ottieniNaufragoId(Partita *p, int id){
 bool menuPrincipale(Partita *p){
 	char morse[] = {'.', '.', '.', '-', '-', '-', '.', '.', '.'};  //array che contiene la sequenza di cio' che va digitato per abilitare i trucchi
 	int acc = 0;  //accumulatore per contare l'inserimento della sequenza di caratteri
-	int value;
-	char opz, esci = '3'; 
+	char opz = '\0', esci = '3'; 
 	
 	p->trucchi_attivi = false;   //ad inizio partita il flag dei trucchi deve essere settato a false
 	
@@ -327,15 +325,11 @@ bool menuPrincipale(Partita *p){
 			printf("4. Esci \n");
 		}
 		printf("Seleziona una delle opzioni del menu [1 - %c]: ", esci);
-		value = scanf(" %c", &opz);  //prendo in input il carattere, che puo' essere il numero da 1 a 3/4 o il carattere della sequenza morse
-		pulisciBuffer();
+		opz = leggiChar();
+		if(opz=='\0') return false;
 
 		pulisciSchermo();
 		
-		//controllo se va bene l'acquisizione in input
-		if(value != 1){
-			printf("Inserisci un valore di input valido \n");
-		}
 		
 		//verifico se il carattere inserito corrisponde all'attuale della sequenza morse o se gia' si e' richiesto i trucchi. Se si incremento il contatore
 		if(p->trucchi_attivi == false){
@@ -375,75 +369,101 @@ bool menuPrincipale(Partita *p){
 
 static void mostraCrediti(void){
 	//intanto la metto cosi', la scriviamo alla fine con tutto quello che ognuno ha fattp
-	printf("CREDITI GIOCO: \n");
+	printf("***CREDITI GIOCO***\n\n");
+	printf("\t**Luca Gaffo: Modulo Accampamento, Squadra, Laboratorio e i vari Menu**\t\n");
+	printf("\t** Riccardo Tonetto: Modulo Mappa Procedurale e Gestione Spedizione **\t\n");
+	printf("\t** Cristiano Zia: Modulo Eventi, Combattimenti e Eventi Speciali **\t\n");
+	printf("\t** Francesco Pop Alessandro: Modulo Flusso di Gioco e Revisione Finale **\t\n\n");
 	return;
 }
 
 static void impostaSalute(Partita *p){
-	int ps, value;
+	int ps;
+	bool errore = false;
 	do{
-		printf("Inserisci il numero di ps (>= %d) che i naufraghi devono avere di default ad inizio partita: ", SALUTE_MIN_AZIONE);
-		value = scanf("%d", &ps);
-		pulisciBuffer();
-		if(value != 1){
-			ps = -1;
-		}
-	}while(ps < SALUTE_MIN_AZIONE);
+		if(errore) printf("Valore fuori dai limiti!\n");
+
+		printf("Inserisci il numero di ps (tra %d e %d compresi) che i naufraghi devono avere di default ad inizio partita: ", SALUTE_MIN_AZIONE, MAX_SALUTE);
+		ps = leggiNaturale(); 
+
+		errore = true; //errore viene messa a prescindere a true: se la condizione del do-while salta, il messaggio di errore non verra' mai stampato
+
+
+		if(ps==-1) return;
+
+
+	}while(ps < SALUTE_MIN_AZIONE || ps > MAX_SALUTE);
 	//assegno come valore iniziale dei ps dei miei naufraghi quello scelto dall'utente
 	p->salute_naufraghi_iniziale = ps;
 	return;
 }
 
 static void numeroNaufraghi(Partita *p){
-	int num, value;
+	int num;
+	bool errore = false;
 	do{
-		printf("Inserisci il numero di naufraghi (>= 1) che desideri di avere di default ad inizio partita: ");
-		value = scanf("%d", &num);
-		pulisciBuffer();
-		if(value != 1){
-			num = -1;
-		}
-	}while(num < 1);
+
+		if(errore) printf("Valore fuori dai limiti!\n");
+
+		printf("Inserisci il numero di naufraghi (tra 1 e 20 compresi) che desideri di avere di default ad inizio partita: ");
+		num = leggiNaturale();
+
+		errore = true; //errore viene messa a prescindere a true: se la condizione del do-while salta, il messaggio di errore non verra' mai stampato
+
+
+		if(num==-1) return;
+
+	}while(num<1 || num>MAX_NAUFRAGHI);
 	//assegno come valore iniziale del numero dei miei naufraghi quello scelto dall'utente
 	p->num_naufraghi_iniziale = num;
 	return;
 }
 
 static void impostaMagazzino(Partita *p){
-	int cibo, acqua, legna, corda, rete, cisterna, value;
-	bool flag = false;
-	do{
-		printf("Inserisci nell'ordine la quantita' di oggetti desiderati ad inizio partita: [cibo] [acqua] [legna] [corda] [rete - max 1] [cisterna - max 1]: ");
-		value = scanf("%d %d %d %d %d %d", &cibo, &acqua, &legna, &corda, &rete, &cisterna);
-		if(value == 6 && cibo >= 0 && acqua >= 0 && legna >= 0 && corda >= 0 && (rete == 0 || rete == 1) && (cisterna == 0 || cisterna == 1)){
-			//se l'utente ha inserito come richiesto i valori per i materiali dell'inventario, li si imposta 
-			p->magazzino.acqua = acqua;
-			p->magazzino.legna = legna;
-			p->magazzino.corda = corda;
-			p->magazzino.rete = rete;
-			p->magazzino.cisterna = cisterna;
-			p->magazzino.cibo = cibo;
-			printf("Impostazione dei valori avvenuta con successo. Si ritorna al menu dei trucchi \n");
-			flag = true;
-			pulisciBuffer();
-		}else{
-			//altrimenti pulisco il buffer e si fa riprovare l'utente
-			pulisciBuffer();
-			printf("Errore nell'inserimento dei dati \n");
-		}
-	}while(flag == false);
+	int cibo, acqua, legna, corda, rete, cisterna;
+	
+
+	printf("Inserisci nell'ordine la quantita' [>=0] di oggetti desiderati ad inizio partita: \n");
+		
+	printf("1 -> [cibo]: "); cibo = leggiNaturale(); if(cibo==-1) return;
+
+	printf("2 -> [acqua]: "); acqua = leggiNaturale(); if(acqua==-1) return;
+
+	printf("3 -> [legna]: "); legna = leggiNaturale(); if(legna==-1) return;
+
+	printf("4 -> [corda]: "); corda = leggiNaturale(); if(corda==-1) return;
+
+	do{ printf("5 -> [rete - max 1]: "); rete = leggiNaturale();  if(rete==-1) return; }while(rete!=0 && rete!=1);
+
+	do{ printf("6 -> [cisterna - max 1]: ");  cisterna = leggiNaturale();  if(cisterna==-1) return; }while(cisterna!=0 && cisterna!=1);
+
+		
+	p->magazzino.acqua = acqua;
+	p->magazzino.legna = legna;
+	p->magazzino.corda = corda;
+	p->magazzino.rete = rete;
+	p->magazzino.cisterna = cisterna;
+	p->magazzino.cibo = cibo;
+	printf("Impostazione dei valori avvenuta con successo. Si ritorna al menu dei trucchi \n");
+			
+		
+	
 	return;
 }
 
 static void rivelaCaselle(Partita *p){
-	int attivo, value;
+	int attivo;
+	bool errore = false;
+
 	do{
+		if(errore) printf("Valore fuori dai limiti!\n");
 		printf("Inserisci 1 per rivelare le caselle della mappa, 0 per mantenerle nascoste: ");
-		value = scanf("%d", &attivo);
-		pulisciBuffer();
-		if(value != 1){
-			attivo = -1;
-		}
+		attivo = leggiNaturale();
+
+		errore = true; //errore viene messa a prescindere a true: se la condizione del do-while salta, il messaggio di errore non verra' mai stampato
+
+		if(attivo==-1) return;
+
 	}while(attivo != 0 && attivo != 1);
 	//salvo la scelta dell'utente riguardo alla volonta' di rivelare o meno all'inizio della partita le caselle della mappa
 	p->trucco_mostra_caselle = attivo; 
@@ -451,14 +471,20 @@ static void rivelaCaselle(Partita *p){
 }
 
 static void sbloccaMissioneFinale(Partita *p){
-	int attivo, value;
+	int attivo;
+
+	bool errore = false;
+
 	do{
+		if(errore) printf("Valore fuori dai limiti!\n");
+
 		printf("Inserisci 1 per sbloccare la missione finale, 0 per lasciarla da sbloccare: ");
-		value = scanf("%d", &attivo);
-		pulisciBuffer();
-		if(value != 1){
-			attivo = -1;
-		}
+		attivo = leggiNaturale();
+
+		errore = true;
+
+		if(attivo == -1) return;
+
 	}while(attivo != 0 && attivo != 1);
 	
 	if(attivo == 1){
@@ -478,7 +504,7 @@ static void sbloccaMissioneFinale(Partita *p){
 }
 
 static void menuTrucchi(Partita *p){
-	int opz, value;
+	int opz;
 	
 	do{
 		printf("Menu trucchi: \n");
@@ -490,15 +516,13 @@ static void menuTrucchi(Partita *p){
 		printf("6. Esci \n");
 		printf("Seleziona una delle opzioni del menu [1 - 6]: ");
 		
-		value = scanf(" %d", &opz);
-		pulisciBuffer();
+		opz = leggiNaturale();
 
 		pulisciSchermo();
+
+		if(opz == -1) return;
 		
-		//gestione dell'errore di input nel caso di tipo di dato errato
-		if(value != 1){
-			opz = 0; //metto opz a 0 cos? da forzare la ripetizione del ciclo
-		}
+		
 		
 		if(opz == 1){
 			//chiamo la funzione che permette di impostare i ps iniziali dei naufraghi
@@ -539,14 +563,13 @@ static void faseSera(Partita *p){
 		}else{
 			aus->salute = aus->salute - 2;
 		}
-		//se il naufrago e' ancora vivo faccio lo stesso controllo con il cibo e agisco nello stesso modo
-		if(aus->salute > 0){
-			if(p->magazzino.cibo > 0){
-				p->magazzino.cibo--;
-			}else{
-				aus->salute = aus->salute - 2;
-			}
+		
+		if(p->magazzino.cibo > 0){
+			p->magazzino.cibo--;
+		}else{
+			aus->salute = aus->salute - 2;
 		}
+		
 		//se il naufrago non supera la notte visto che non ha ps a sufficienza avviso l'utente della scomparsa e libero la sua cella in memoria.
 		//in ogni caso si passa o per l'aggiornamento della lista con la funzione rimuoviNaufrago o esplicitamente al naufrago successivo
 		if(aus->salute <= 0){
@@ -671,7 +694,7 @@ static bool curaPossibile(Partita *p){
 	bool flag = false;
 	while(aus != NULL && flag == false){
 		//se almeno un naufrago non ha ps massimi imposto il flag a true e si puo' procedere con la creazione dell'infuso
-		if(aus->salute < p->salute_naufraghi_iniziale){
+		if(aus->salute < MAX_SALUTE){
 			flag = true;
 		}
 		aus = aus->next;
@@ -679,11 +702,11 @@ static bool curaPossibile(Partita *p){
 	return flag;
 }
 
-static void curaNaufrago(Partita *p, Naufrago *n){
+static void curaNaufrago(Naufrago *n){
 	int cura = (rand() % 6) + 1;
 	n->salute = n->salute + cura;
-	if(n->salute > p->salute_naufraghi_iniziale){
-		n->salute = p->salute_naufraghi_iniziale;
+	if(n->salute > MAX_SALUTE){
+		n->salute = MAX_SALUTE;
 	}
 	//ho estratto il numero casuale e ho curato del tot di ps estratti il naufrago, nel limite del tetto dei ps massimo
 	printf("L'infuso di erbe cura il naufrago %d di %d PS: PS attuali del naufrago: %d \n", n->id, cura, n->salute);
@@ -696,8 +719,8 @@ static int cercaNaufragoCura(Partita *p, int id){
 	while(aus != NULL && stato == 2){
 		if(aus->id == id){
 			//lo ho trovato, verifico che possa essere curato. Se si avviene il processo di cura
-			if(aus->salute < p->salute_naufraghi_iniziale){
-				curaNaufrago(p, aus);
+			if(aus->salute < MAX_SALUTE){
+				curaNaufrago(aus);
 				stato = 0;
 			}else{
 				//altrimenti si interrompe solo il ciclo nella lista e si chiede all'utente di provare un naufrago diverso, visto che esso ha i ps massimi
@@ -710,7 +733,7 @@ static int cercaNaufragoCura(Partita *p, int id){
 }
 
 static void laboratorio(Partita *p){
-	int opz, value, v2, numNaufrago;
+	int opz, numNaufrago;
 	
 	do{
 		printf("Menu del laboratorio: \n");
@@ -721,15 +744,11 @@ static void laboratorio(Partita *p){
 		printf("5. Esci \n");
 		printf("Seleziona una delle opzioni del menu [1 - 5]: ");
 		
-		value = scanf(" %d", &opz);
-		pulisciBuffer();
+		opz = leggiNaturale();
 
 		pulisciSchermo();
 		
-		//gestione dell'errore di input nel caso di tipo di dato errato
-		if(value != 1){
-			opz = 0; //metto opz a 0 cosi' da forzare la ripetizione del ciclo
-		}
+		if(opz == -1) return;
 		
 		if(opz == 1){
 			//si e' scelto di costruire una corda: prima di tutto verifico che ci siano le risorse necessarie
@@ -755,10 +774,9 @@ static void laboratorio(Partita *p){
 						//si chiede all'utente di inserire l'identificatore del naufrago da curare
 						stampaStatoSquadra(p);
 						printf("Inserisci l'ID del naufrago che si vuole curare: ");
-						v2 = scanf(" %d", &numNaufrago);
-						pulisciBuffer();
-						if(v2 != 1){
-							printf("Inserire un input valido \n");
+						numNaufrago = leggiNaturale();
+						if(numNaufrago==-1){
+							return;
 						}else{
 							stato = cercaNaufragoCura(p, numNaufrago);
 							if(stato == 2){
@@ -830,9 +848,9 @@ static void riposoNaufraghi(Partita *p){
 	while(aus != NULL){
 		//ad ogni naufrago sommo tre al numero di ps
 		aus->salute = aus->salute + 3;
-		if(aus->salute > p->salute_naufraghi_iniziale){
+		if(aus->salute > MAX_SALUTE){
 			//se hanno piu' del numero massimo di ps (10 senza trucchi, potenzialmente diverso con), esso viene portato al tetto massimo
-			aus->salute = p->salute_naufraghi_iniziale;
+			aus->salute = MAX_SALUTE;
 		}
 		aus = aus->next;
 	}
@@ -914,15 +932,16 @@ static bool spedizionePossibile(Partita *p){
 
 static bool preliminareSpedizione(Partita *p){
 	Naufrago* n = NULL;
-	int numNaufrago, value;
+	int numNaufrago;
 	do{
 		//si chiede all'utente di inserire l'identificatore del naufrago da mandare in spedizione
 		stampaStatoSquadra(p);
 		printf("Inserisci l'ID del naufrago da mandare in spedizione: ");
-		value = scanf(" %d", &numNaufrago);
-		pulisciBuffer();
-		if(value != 1){
-			printf("Inserire un input valido \n");
+		
+		numNaufrago = leggiNaturale();
+
+		if(numNaufrago == -1){
+			return false;
 		}else{
 			n = ottieniNaufragoId(p, numNaufrago);
 			if(n == NULL){
@@ -936,7 +955,7 @@ static bool preliminareSpedizione(Partita *p){
 }
 
 void menuAccampamento(Partita *p){
-	int opz, value;
+	int opz;
 	
 	do{
 		printf("Menu dell'accampamento: \n");
@@ -949,15 +968,11 @@ void menuAccampamento(Partita *p){
 		printf("6. Esci \n");
 		printf("Seleziona una delle opzioni del menu [1 - 6]: ");
 		
-		value = scanf(" %d", &opz);
-		pulisciBuffer();
+		opz = leggiNaturale();
 
 		pulisciSchermo();
 		
-		//gestione dell'errore di input nel caso di tipo di dato errato
-		if(value != 1){
-			opz = 0; //metto opz a 0 cos? da forzare la ripetizione del ciclo
-		}
+		if(opz == -1) break;
 		
 		if(opz == 1){
 			//controllo che almeno un naufrago sia in condizione di intraprendere una spedizione
