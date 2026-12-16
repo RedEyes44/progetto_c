@@ -33,7 +33,7 @@ void inizializzaLista(Partita *p);
 /**
  * @brief Aggiunge all'interno della lista un nuovo naufrago
  * @param p Partita che contiene al suo interno la lista dei naufraghi
- * @param ps ovvero la quantità di ps da impostare al naufrago
+ * @param ps ovvero la quantita' di ps da impostare al naufrago
  * 
 */
 void aggiungiNaufrago(Partita *p, int ps);
@@ -54,7 +54,7 @@ void rimuoviNaufrago(Partita *p, int id);
 void liberaLista(Partita *p);
 
 /**
- * @brief Funzione che mostra il menu principale di avvio del gioco, gestendo l'inserimento del morse sos per i trucchi (intanto la metto qua)
+ * @brief Funzione che mostra il menu principale di avvio del gioco, gestendo l'inserimento del morse sos per i trucchi
  * @param p Partita, che contiene i dati del gioco da avviare
  * @return true per iniziare la partita, false per uscire dal programma
  *

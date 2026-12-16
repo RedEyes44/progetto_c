@@ -393,26 +393,7 @@ void rivelaSentiero(Partita *p, int r, int c){
 
 	bool mat[DIM_MAPPA][DIM_MAPPA] = {false};
 	supportoSentiero(p, r, c, mat);
-	/*if((r-1)>=0 && p->mappa[r-1][c].terreno==SENTIERO && p->mappa[r-1][c].stato==NASCOSTA){ //Controlla e aggiorna la casella appena sopra
-		p->mappa[r-1][c].stato=RIVELATA;
-		rivelaSentiero(p,r-1,c);   // E poi "continua" lungo il sentiero 
-	}
-
-	if((r+1)<DIM_MAPPA && p->mappa[r+1][c].terreno==SENTIERO && p->mappa[r+1][c].stato==NASCOSTA){ //Controlla e aggiorna la casella appena sotto
-		p->mappa[r+1][c].stato=RIVELATA;
-		rivelaSentiero(p,r+1,c); // E poi "continua" lungo il sentiero 
-	}
-
-	if((c-1)>=0 && p->mappa[r][c-1].terreno==SENTIERO && p->mappa[r][c-1].stato==NASCOSTA){ //Controlla e aggiorna la casella appena a sinistra
-		p->mappa[r][c-1].stato=RIVELATA;
-		rivelaSentiero(p,r,c-1); // E poi "continua" lungo il sentiero 
-	}
-
-	if((c+1)<DIM_MAPPA && p->mappa[r][c+1].terreno==SENTIERO && p->mappa[r][c+1].stato==NASCOSTA){ //Controlla e aggiorna la casella appena a destra
-		p->mappa[r][c+1].stato=RIVELATA;
-		rivelaSentiero(p,r,c+1); // E poi "continua" lungo il sentiero
-	}*/
-
+	
 }
 
 bool gestisciSpedizione(Partita *p, Naufrago *explorer){
@@ -479,7 +460,8 @@ bool gestisciSpedizione(Partita *p, Naufrago *explorer){
 		passi++;
 
 		Casella *pos = &p->mappa[r][c];   /* Si punta alla cella della mappa calpestata e si modifica il suo stato. Vengono gestiti sentieri, colline, sorgenti ed eventi*/
-		pos->stato = VISITATA;
+		
+		if(pos->stato == NASCOSTA) pos->stato = RIVELATA;
 
 		if(!pos->evento_completato && pos->terreno != ACCAMPAMENTO){
 			switch(pos->terreno){
@@ -499,7 +481,7 @@ bool gestisciSpedizione(Partita *p, Naufrago *explorer){
 				}
 
 				case SORGENTE:{
-					printf("Sorgente trovata ( +4 Acqua)!\n");
+					printf("Sorgente trovata (+4 Acqua)!\n");
 
 					p->magazzino.acqua = p->magazzino.acqua+4;
 
@@ -514,12 +496,14 @@ bool gestisciSpedizione(Partita *p, Naufrago *explorer){
 
 					int esito = gestisciEvento(p, explorer, pos);
 
+					if(pos->evento_completato) pos->stato = VISITATA;
+
 					if(esito==1) return true;
 
 					if(esito==2) return false;
 
 					if(explorer->salute<=0){
-						printf("Il naufrago è morto..\n");
+						printf("Il naufrago e' morto...\n");
 						rimuoviNaufrago(p, explorer->id);
 						return false;
 					}
@@ -528,6 +512,9 @@ bool gestisciSpedizione(Partita *p, Naufrago *explorer){
 				}
 
 			}
+
+			if(pos->evento_completato) pos->stato = VISITATA;
+
 		}
 
 
@@ -535,7 +522,7 @@ bool gestisciSpedizione(Partita *p, Naufrago *explorer){
 
 	if(passi == MAX_PASSI){
 		stampaMappa(p, explorer, r, c, passi);
-		printf("Passi esauriti, ritorna all'accampamento..\n");
+		printf("Passi esauriti, ritorna all'accampamento...\n");
 	}
 
 	return false;

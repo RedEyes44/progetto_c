@@ -1,6 +1,7 @@
 /**
  * @file types.h
  * @brief Strutture e tipi di dato principali e costanti globali.
+ * @author Riccardo Tonetto, Luca Gaffo, Cristiano Zia, Francesco Pop Alessandro
  */
 
 #ifndef TYPES_H
@@ -14,7 +15,7 @@
 #define MAX_SALUTE 10 /**< Salute massima del naufrago */
 #define SALUTE_MIN_AZIONE 3 /**< Salute minima per iniziare una spedizione o raccogliere risorse */
 #define SALUTE_NAUFRAGO_NUOVO 6 /**< Salute di un nuovo naufrago trovato sulla spiaggia*/
-#define MAX_PASSI 8 /**< Numeri di passi massimi in una spedizione */
+#define MAX_PASSI 8 /**< Numero di passi massimi in una spedizione */
 #define MAX_GIORNI 30 /**< Massimo di giorni per finire il gioco */
 #define DIM_CODICE_FARO 4 /**< Cifre del codice del faro */
 #define MAX_TENTATIVI_FARO 8 /**< Numero massimo di tentativi */
@@ -26,17 +27,17 @@
 
 typedef enum Terreno{
 
-	ACCAMPAMENTO,
-	SPIAGGIA,
-	FORESTA,
-	PALUDE,
-	COLLINA,
-	SORGENTE,
-	SENTIERO,
-	FARO,
-	RELITTO,
-	GROTTA,
-	TANA
+	ACCAMPAMENTO, /**< Casella dell'Accampamento (il centro)*/
+	SPIAGGIA, /**< Casella Spiaggia (tutto il bordo) */
+	FORESTA, /**< Casella Foresta (casuale) */
+	PALUDE, /**< Casella Palude (casuale) */
+	COLLINA, /**< Casella Collina (casuale) */
+	SORGENTE, /**< Casella Sorgente (casuale, ce ne dev'essere almeno una per partita) */
+	SENTIERO, /**< Casella Sentiero (casuale) */
+	FARO, /**< Casella Evento Speciale Faro (casuale, ce ne dev'essere uno per partita) */
+	RELITTO, /**< Casella Evento Speciale Relitto (casuale, ce ne dev'essere uno per partita) */
+	GROTTA, /**< Casella Evento Speciale Grotta (casuale, ce ne dev'essere una per partita)*/
+	TANA /**< Casella Evento Speciale Tana del Giaguaro (casuale, ce ne dev'essere una per partita)*/
 
 }Terreno;
 
@@ -59,9 +60,9 @@ typedef enum Stato_Casella{
  */
 typedef struct Naufrago{
 
-	int id;               /**< Identificatore unico del naufrago */
-	int salute;           /**<  Punti salute del naufrago*/
-	struct Naufrago *next;/**<  Puntantore al naufrago successivo nella squadra*/
+	int id;                 /**< Identificatore unico del naufrago */
+	int salute;             /**<  Punti salute del naufrago*/
+	struct Naufrago *next;  /**<  Puntatore al naufrago successivo nella squadra*/
 
 }Naufrago;
 
@@ -73,7 +74,7 @@ typedef struct Casella{
 
 	Terreno terreno;   /**< Tipo di terreno della casella*/
 	Stato_Casella stato; /**< Stato di visibilità della casella*/  
-	bool evento_completato;  /**< Se si tratta di un luogo speciale, passerà a true quando l'evento verrà completato*/
+	bool evento_completato;  /**< Se il terreno non prevede un evento, passa a true appena la casella viene calpestata*/
 
 
 }Casella;
@@ -86,9 +87,15 @@ typedef struct Casella{
 
 typedef struct Magazzino{
 
-	int cibo, acqua, legna, corda;  /**<  Contatori dei consumabili e dei materiali base */
-	bool olio, lente, chiave; /**<  Elementi chiave del faro*/
-	bool rete, cisterna;  /**< Oggetti "raccoglitori" */
+	int cibo; /**<  Quantita' di cibo (consumabili) */
+	int acqua; /**<  Quantita' di acqua (consumabili)*/
+	int legna; /**<  Quantita' di legna (materiali)*/
+	int corda;  /**<  Quantita' di corde (materiali)*/
+	bool olio; /**<  Olio ottenuto (elementi chiave del faro)*/
+	bool lente; /**<  Lente ottenuta (elementi chiave del faro)*/
+	bool chiave; /**<  Chiave ottenuta (elementi chiave del faro)*/
+	bool rete; /**< Rete costruita (oggetti "raccoglitori" fabbricabili). Se e' a true, +1 di cibo per ogni fase Sera*/
+	bool cisterna;  /**< Cisterna costruita (oggetti "raccoglitori" fabbricabili). Se e' a true, +1 di acqua ad ogni fase Sera*/
 
 }Magazzino;
 
@@ -101,7 +108,7 @@ typedef struct Magazzino{
 
 typedef struct Partita{
 
-	int giorno_corrente; /**< Giorno corrente, se arriva a 30, la partita è persa */
+	int giorno_corrente; /**< Giorno corrente, se supera 30, la partita è persa */
 
 	Naufrago *squadra;  /**< Puntatore alla testa della lista dinamica della squadra */
 
@@ -112,7 +119,7 @@ typedef struct Partita{
 
 	Magazzino magazzino;  /**< Magazzino delle risorse */
 
-	bool sorgente;  /**< Se è true, la raccolta all'accampamento fornisce +2 acqua a tutti i naufraghi */
+	bool sorgente;  /**< Se è true, la raccolta all'accampamento fornisce +2 acqua in magazzino ad ogni azione "raccogli risorse" */
 
 	int codice_faro[DIM_CODICE_FARO];  /**< Array con le 4 cifre del codice del faro */
 
@@ -120,7 +127,7 @@ typedef struct Partita{
 	
 	bool trucco_mostra_caselle; /**< Flag per indicare se è attivo il trucco di rivelare le caselle */
 	
-	bool missione_finale; /**< Flag per indicare se è disponibile la missione finale. Di default è falso, può diventare vero dall'inizio grazie ai trucchi */
+	bool missione_finale; /**< Flag per indicare se è disponibile la missione finale. Di default è falso, può diventare vero dall'inizio grazie ai trucchi oppure in partita trovando i tre oggetti speciali */
 	
 	int num_naufraghi_iniziale; /**< Numero iniziale di naufraghi presenti, di default 4, cambia se ci sono i trucchi */
 	

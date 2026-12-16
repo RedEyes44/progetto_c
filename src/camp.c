@@ -124,14 +124,13 @@ static bool curaPossibile(Partita *p);
  * @brief Funzione che permette di poter cercare nella lista, a partire dall'id, il naufrago che si intende curare con l'infuso di erbe
  * @param p Partita, che contiene i dati della partita in corso
  * @param id l'id del naufrago da cercare
- * @return 0 se il naufrago con quell'id esiste, 1 se esso esiste ma non pu? essere curato perch? ha salute piena, 2 se non esiste
+ * @return 0 se il naufrago con quell'id esiste, 1 se esso esiste ma non puo' essere curato perche' ha salute piena, 2 se non esiste
  *
 */
 static int cercaNaufragoCura(Partita *p, int id);
 
 /**
  * @brief Funzione che permette di curare con l'infuso un naufrago della squadra
- * @param p Partita, che contiene i dati della partita in corso
  * @param n il puntatore al naufrago da curare
  *
 */
@@ -336,7 +335,7 @@ bool menuPrincipale(Partita *p){
 			if(opz == morse[acc]){
 				acc++;
 				if(acc == 9){
-					//se il contatore raggiunge il valore 9 abilito la possibilit? di usare i trucchi
+					//se il contatore raggiunge il valore 9 abilito la possibilita' di usare i trucchi
 					p->trucchi_attivi = true;
 					esci = '4';
 				}
@@ -368,9 +367,8 @@ bool menuPrincipale(Partita *p){
 }
 
 static void mostraCrediti(void){
-	//intanto la metto cosi', la scriviamo alla fine con tutto quello che ognuno ha fattp
 	printf("***CREDITI GIOCO***\n\n");
-	printf("\t**Luca Gaffo: Modulo Accampamento, Squadra, Laboratorio e i vari Menu**\t\n");
+	printf("\t** Luca Gaffo: Modulo Accampamento, Squadra, Laboratorio e i vari Menu **\t\n");
 	printf("\t** Riccardo Tonetto: Modulo Mappa Procedurale e Gestione Spedizione **\t\n");
 	printf("\t** Cristiano Zia: Modulo Eventi, Combattimenti e Eventi Speciali **\t\n");
 	printf("\t** Francesco Pop Alessandro: Modulo Flusso di Gioco e Revisione Finale **\t\n\n");
@@ -405,7 +403,7 @@ static void numeroNaufraghi(Partita *p){
 
 		if(errore) printf("Valore fuori dai limiti!\n");
 
-		printf("Inserisci il numero di naufraghi (tra 1 e 20 compresi) che desideri di avere di default ad inizio partita: ");
+		printf("Inserisci il numero di naufraghi (tra 1 e %d compresi) che desideri di avere di default ad inizio partita: ", MAX_NAUFRAGHI);
 		num = leggiNaturale();
 
 		errore = true; //errore viene messa a prescindere a true: se la condizione del do-while salta, il messaggio di errore non verra' mai stampato
@@ -433,9 +431,13 @@ static void impostaMagazzino(Partita *p){
 
 	printf("4 -> [corda]: "); corda = leggiNaturale(); if(corda==-1) return;
 
-	do{ printf("5 -> [rete - max 1]: "); rete = leggiNaturale();  if(rete==-1) return; }while(rete!=0 && rete!=1);
+	bool errore = false;
 
-	do{ printf("6 -> [cisterna - max 1]: ");  cisterna = leggiNaturale();  if(cisterna==-1) return; }while(cisterna!=0 && cisterna!=1);
+	do{ if(errore) printf("Valore fuori dai limiti! Reinserire: \n"); printf("5 -> [rete - max 1]: "); rete = leggiNaturale();   if(rete==-1) return; errore = true; }while(rete!=0 && rete!=1);
+
+	errore = false;
+
+	do{ if(errore) printf("Valore fuori dai limiti! Reinserire: \n"); printf("6 -> [cisterna - max 1]: ");  cisterna = leggiNaturale();  if(cisterna==-1) return; errore = true; }while(cisterna!=0 && cisterna!=1);
 
 		
 	p->magazzino.acqua = acqua;
@@ -561,12 +563,16 @@ static void faseSera(Partita *p){
 		if(p->magazzino.acqua > 0){
 			p->magazzino.acqua--;
 		}else{
+			printf("ACQUA FINITA! Il naufrago %d perde 2 PS...\n", aus->id);
+
 			aus->salute = aus->salute - 2;
 		}
 		
 		if(p->magazzino.cibo > 0){
 			p->magazzino.cibo--;
 		}else{
+			printf("CIBO FINITO! Il naufrago %d perde 2 PS...\n", aus->id);
+
 			aus->salute = aus->salute - 2;
 		}
 		
@@ -584,9 +590,11 @@ static void faseSera(Partita *p){
 	
 	//verifico se cisterna e rete sono presenti. Se si, aggijngo un'unita' di acqua e di cibo, altrimenti non succede nulla
 	if(p->magazzino.cisterna == true){
+		printf("BONUS CISTERNA! +1 acqua\n");
 		p->magazzino.acqua++;
 	}
 	if(p->magazzino.rete == true){
+		printf("BONUS RETE DA PESCA! +1 cibo\n");
 		p->magazzino.cibo++;
 	}
 	
@@ -610,22 +618,22 @@ static int contaNaufraghi(Partita *p){
 
 static void stampaStrumentiChiave(Partita *p){
 	bool trovati = false;
-	printf("Strumenti chiave trovati: ");
+	printf("Strumenti chiave trovati:\n");
 	//controllo con degli if se i vari strumenti chiave sono presenti o meno
 	if(p->magazzino.chiave == true){
-		printf("Chiave del faro ");
+		printf("\t->Chiave del faro\n");
 		trovati = true;
 	}
 	if(p->magazzino.lente == true){
-		printf("Lente del faro ");
+		printf("\t->Lente del faro\n");
 		trovati = true;
 	}
 	if(p->magazzino.olio == true){
-		printf("Olio della lampada ");
+		printf("\t->Olio della lampada\n");
 		trovati = true;
 	}
 	if(trovati == false){
-		printf("nessuno ");
+		printf("\t->nessuno\n");
 	}
 	printf("\n");
 	return;
@@ -654,7 +662,7 @@ static void stampaExtra(Partita *p){
 static void visualizzaStato(Partita *p){
 	
 	printf("STATO PARTITA: \n");
-	printf("Giorno %d di 30\n", p->giorno_corrente);  //specifico il giorno attuale
+	printf("Giorno %d di %d\n", p->giorno_corrente, MAX_GIORNI);  //specifico il giorno attuale
 	
 	printf("Naufraghi rimanenti: \n");
 	stampaStatoSquadra(p);
@@ -665,7 +673,7 @@ static void visualizzaStato(Partita *p){
 	//faccio vedere quali strumenti collezionabili sono stati gia' trovati
 	stampaStrumentiChiave(p);
 	
-	//si avvisa l'utente se ha gi? costruito cisterna e rete e trovato la sorgente o meno
+	//si avvisa l'utente se ha gia' costruito cisterna e rete e trovato la sorgente o meno
 	stampaExtra(p);
 	
 	return;
@@ -673,7 +681,7 @@ static void visualizzaStato(Partita *p){
 
 static void statoBreve(Partita *p){
 	//stampo il giorno corrente, i materiali in magazzino e che strumenti chiave sono presenti
-	printf("Giorno %d di 30 - Naufraghi rimanenti: %d \n", p->giorno_corrente, contaNaufraghi(p));
+	printf("Giorno %d di %d - Naufraghi rimanenti: %d \n", p->giorno_corrente, MAX_GIORNI ,contaNaufraghi(p));
 	printf("Materiali in magazzino: %d acqua, %d cibo, %d corda, %d legna; \n", p->magazzino.acqua, p->magazzino.cibo, p->magazzino.corda, p->magazzino.legna);
 	stampaStrumentiChiave(p);
 	return;
@@ -737,11 +745,18 @@ static void laboratorio(Partita *p){
 	
 	do{
 		printf("Menu del laboratorio: \n");
-		printf("1. Costruisci una corda \n");
-		printf("2. Crea un infuso curativo a base di erbe \n");
-		printf("3. Costruisci la rete per pesci [ATTENZIONE: costruzione singola] \n");
-		printf("4. Costruisci la cisterna per l'acqua [ATTENZIONE: costruzione singola] \n");
+		printf("1. Costruisci una corda [richiede 2 di Legna]\n");
+		printf("2. Crea un infuso curativo [richiede 2 di Cibo]\n");
+		printf("3. Costruisci la rete per pesci [richiede 2 di Legna e 2 di Corda] [ATTENZIONE: costruzione singola] \n");
+		printf("4. Costruisci la cisterna per l'acqua [richiede 4 di Legna e 1 di Corda] [ATTENZIONE: costruzione singola] \n");
 		printf("5. Esci \n");
+
+		printf("***RIEPILOGO RISORSE***\n");
+
+		stampaMagazzino(p);
+
+		printf("\n\n");
+
 		printf("Seleziona una delle opzioni del menu [1 - 5]: ");
 		
 		opz = leggiNaturale();
@@ -767,7 +782,7 @@ static void laboratorio(Partita *p){
 			if(p->magazzino.cibo >= 2){
 				//le ho, controllo se ha senso creare l'infuso
 				if(curaPossibile(p) == true){
-					//c'e' almeno un naufrago che pu? essere curato, quindi posso creare l'infuso
+					//c'e' almeno un naufrago che puo' essere curato, quindi posso creare l'infuso
 					p->magazzino.cibo = p->magazzino.cibo - 2;
 					int stato = 2;
 					do{
@@ -799,7 +814,7 @@ static void laboratorio(Partita *p){
 				//si ha gia' la rete, la costruzione fallisce di conseguenza
 				printf("Errore, rete gia' costruita! \n");
 			}else{
-				//la rete non ? ancora presente. Verifico se ho i materiali per costruirla
+				//la rete non e' ancora presente. Verifico se ho i materiali per costruirla
 				if(p->magazzino.legna >= 2 && p->magazzino.corda >= 2){
 					//li ho. posso costruire la rete
 					p->magazzino.legna = p->magazzino.legna - 2;
@@ -812,12 +827,12 @@ static void laboratorio(Partita *p){
 				}
 			}
 		}else if(opz == 4){
-			//si ? scelto di costruire la cisterna per l'acqua. Verifico se ci sono le condizioni per costruirla
+			//si e' scelto di costruire la cisterna per l'acqua. Verifico se ci sono le condizioni per costruirla
 			if(p->magazzino.cisterna == true){
-				//si ha gi? la cisterna, la costruzione fallisce di conseguenza
+				//si ha gia' la cisterna, la costruzione fallisce di conseguenza
 				printf("Errore, cisterna gia' costruita! \n");
 			}else{
-				//la cisterna non ? ancora presente. Verifico se ho i materiali per costruirla
+				//la cisterna non e' ancora presente. Verifico se ho i materiali per costruirla
 				if(p->magazzino.legna >= 4 && p->magazzino.corda >= 1){
 					//li ho. posso costruire la cisterna
 					p->magazzino.legna = p->magazzino.legna - 4;
@@ -896,7 +911,7 @@ static void raccogliRisorse(Partita *p){
 				default:
 					break;	
 			}
-			//faccio attendere un secondo, cos? da dare un effetto grafico che penso essere carino, quindi sequenzialita' del rientro uno dopo l'altro alla base, mostrando
+			//faccio attendere un secondo, cosi' da dare un effetto grafico che penso essere carino, quindi sequenzialita' del rientro uno dopo l'altro alla base, mostrando
 			//l'esito delle spedizioni in momenti diversi invece che tutte assieme
 			attendiSecondo();
 		}
@@ -904,13 +919,14 @@ static void raccogliRisorse(Partita *p){
 	}
 	
 	if(p->sorgente == true){
+		printf("BONUS SORGENTE: +2 acqua\n");
 		p->magazzino.acqua = p->magazzino.acqua + 2;
 	}
 	
 	return;
 }
 
-static void attendiSecondo(){
+static void attendiSecondo(void){
 	time_t inizio = time(NULL);  //time_t tipo specifico per lavorare col tempo
 	while(difftime(time(NULL), inizio) < 1){  //controllo la differenza di tempo tra il tempo attuale e quello di partenza, restando bloccati fino a quando non passa un secondo
 		//aspetto un secondo...
@@ -958,6 +974,8 @@ void menuAccampamento(Partita *p){
 	int opz;
 	
 	do{
+		printf("\n\n");
+
 		printf("Menu dell'accampamento: \n");
 		statoBreve(p);
 		printf("1. Intraprendi una spedizione \n");
@@ -977,7 +995,7 @@ void menuAccampamento(Partita *p){
 		if(opz == 1){
 			//controllo che almeno un naufrago sia in condizione di intraprendere una spedizione
 			if(spedizionePossibile(p) == true){
-				//c'e' almeno un naufrago che pu? andare in spedizione
+				//c'e' almeno un naufrago che puo' andare in spedizione
 				bool esito = preliminareSpedizione(p);
 				if(esito == false && p->squadra != NULL){
 					//vuol dire che non si ha ancora chiuso il gioco
@@ -1003,9 +1021,10 @@ void menuAccampamento(Partita *p){
 		}else if(opz == 3){
 			//chiamo la funzione che permette di far riposare i miei naufraghi
 			riposoNaufraghi(p);
-			stampaStatoSquadra(p);
 			//chiamo la funzione che permette di procedere con la nuova giornata calcolando il nuovo valore dell'equipaggiamento e lo stato dei naufraghi
 			faseSera(p);
+			printf("***STATO NAUFRAGHI A FINE GIORNATA: ***\n");
+			stampaStatoSquadra(p);
 			printf("Giornata corrente terminata \n");
 		}else if(opz == 4){
 			//chiamo la funzione che permette di visualizzare lo stato della partita, dei naufraghi, del magazzino e dell'equipaggiamento
@@ -1026,15 +1045,17 @@ void menuAccampamento(Partita *p){
 	}
 		
 	}while(opz != 6 && p->giorno_corrente <= MAX_GIORNI && p->vittoria == false && p->squadra != NULL);
-	//se la condizione non e' pi? valida vuol dire che la partita, nel bene o nel male, e' terminata. Si avvisa l'utente su come e' finita. In ogni caso libero la lista
+	//se la condizione non e' piu' valida vuol dire che la partita, nel bene o nel male, e' terminata. Si avvisa l'utente su come e' finita. In ogni caso libero la lista
 	if(p->giorno_corrente > MAX_GIORNI){
-		printf("E' arrivato l'uragano e i naufraghi non sono sopravvissuti. Game Over. \n");
+		printf("\n\nE' arrivato l'uragano e i naufraghi non sono sopravvissuti.\nGAME OVER \n\n\n");
 	}else if(p->vittoria == true){
-		printf("Congratulazioni, hai vinto. Il faro e' stato riacceso e i naufraghi sono in salvo! \n");
+		printf("\n\nCongratulazioni, hai vinto. Il faro e' stato riacceso e i naufraghi sono in salvo! \n");
 		printf("La vittoria e' avvenuta al giorno %d \n", p->giorno_corrente);
+		printf("Naufraghi sopravvissuti: \n");
 		stampaStatoSquadra(p);
+		printf("\n\n\n");
 	}else if(p->squadra == NULL){
-		printf("Tutti i naufraghi sono morti. Game Over. \n");
+		printf("\n\nTutti i naufraghi sono morti.\nGAME OVER \n\n\n");
 	}
 	liberaLista(p);	
 	return;

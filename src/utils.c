@@ -15,7 +15,7 @@
 void pulisciBuffer(void){
 	int aus = getchar(); 
 	while(aus != '\n' && aus != EOF){
-		aus = getchar();  //ciclo man mano i caratteri salvati nel buffer, cos? da eliminare quello che non interessa e che pu? risultare dannoso per l'esecuzione del programma
+		aus = getchar();  //ciclo man mano i caratteri salvati nel buffer, cosi' da eliminare quello che non interessa e che puo' risultare dannoso per l'esecuzione del programma
 	}
 	return;	
 }
@@ -54,7 +54,7 @@ bool leggiSiNo(void){
 				return false;
 			}
 
-			printf("Comando non valido , inserire [Si/No] o [s/n]\n");
+			printf("Comando non valido, inserire [Si/No] o [s/n]:\n");
 		}
 	}
 }
@@ -67,7 +67,7 @@ void leggiCodiceFaro(int tentativo[]){
 		valido=true;
 		
 
-		printf("Inserire quattro cifre da 1-9 separate da uno spazio:\n");
+		printf("Inserire quattro cifre da 1 a 9 separate da uno spazio:\n");
 
 		for(int i=0; i<DIM_CODICE_FARO; i++){
 			int lettura = scanf("%d", &tentativo[i]);
@@ -124,7 +124,7 @@ int leggiNaturale(void){
 		}
 
 		if(!ok)
-			printf("Comando errato!\n");
+			printf("Comando errato! Reinserire: \n");
 
 	}while(!ok);
 
@@ -140,4 +140,15 @@ void pulisciSchermo(void){
 	#else
 		system("clear");	
 	#endif
+}
+
+void stampaMagazzino(Partita *p){
+
+	printf("**CIBO--> %d **\n", p->magazzino.cibo);
+	printf("**ACQUA--> %d **\n", p->magazzino.acqua);
+	printf("**LEGNA--> %d **\n", p->magazzino.legna);
+	printf("**CORDA--> %d **\n", p->magazzino.corda);
+	if(p->magazzino.rete) printf("**RETE DA PESCA COSTRUITA**\n");
+	if(p->magazzino.cisterna) printf("**CISTERNA COSTRUITA**\n");
+
 }

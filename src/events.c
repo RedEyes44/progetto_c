@@ -25,7 +25,7 @@ void generaCodiceFaro(Partita *p){
  * @return Un numero tra 1 e 6
  */
 
-int lanciaDado(){ return (rand()%6)+1; }
+int lanciaDado(void){ return (rand()%6)+1; }
 
 /**
  * @brief Lancia una moneta
@@ -33,7 +33,7 @@ int lanciaDado(){ return (rand()%6)+1; }
  * 
  */
 
-int lanciaMoneta(){ return rand()%2; }
+int lanciaMoneta(void){ return rand()%2; }
 
 /**
  * 
@@ -67,7 +67,7 @@ bool combatti(Naufrago *explorer, const char *animale, int colpoFatale, int dann
     while(explorer->salute>0){
 
         int dado = lanciaDado();
-        printf("Risultato del lancio del dado: %d\n", dado);
+        printf("Risultato del lancio del dado: %d (serve > %d)\n", dado, colpoFatale);
 
         if(dado>colpoFatale){
             printf("VITTORIA! %s e' stato sconfitto!\n", animale);
@@ -140,7 +140,7 @@ void eventoPalude(Partita *p, Naufrago *explorer, Casella *c){
 
         explorer->salute = explorer->salute - 2;
 
-        printf("ATTACCO DELLE SANGUISUGHE!Il naufrago perde 2 punti vita...\n");
+        printf("ATTACCO DELLE SANGUISUGHE! Il naufrago perde 2 punti vita...\n");
     }else{
 
         p->magazzino.cibo = p->magazzino.cibo + 1;
@@ -211,7 +211,7 @@ void eventoSpiaggia(Partita *p, Naufrago *explorer, Casella *c){
 
             printf("NUOVO NAUFRAGO TROVATO!\n");
 
-            aggiungiNaufrago(p, SALUTE_NAUFRAGO_NUOVO); //!!REGOLARE SALUTE NAUFRAGO
+            aggiungiNaufrago(p, SALUTE_NAUFRAGO_NUOVO); 
 
             break;
         } 
@@ -287,7 +287,7 @@ void eventoForesta(Partita *p, Naufrago *explorer, Casella *c){
 
             printf("ATTENZIONE! SERPENTE!\n");
 
-            if(combatti(explorer, "Il Serpente",3,3)) printf("SERPENTE SCONFITTO!\n");
+            if(combatti(explorer, "Il Serpente",3,3)) printf("Il serpente non lascia risorse.\n");
 
             
             break;
@@ -295,7 +295,7 @@ void eventoForesta(Partita *p, Naufrago *explorer, Casella *c){
 
         case 6:{
 
-            printf("ATTENZIONE! ROVI SPINOSI. Il naufrago perde 2 punti salute ma ottiene 1 di legna..\n");
+            printf("ATTENZIONE! ROVI SPINOSI. Il naufrago perde 2 punti salute ma ottiene 1 di legna...\n");
             p->magazzino.legna = p->magazzino.legna + 1;
             explorer->salute = explorer->salute - 2;
             
@@ -413,7 +413,7 @@ int eventoFaro(Partita *p, Casella *c){
     }
 
     if(p->magazzino.legna<10){
-        printf("Ti mancano 10 pezzi di legna per iniziare la missione del faro...\n");
+        printf("Ti servono almeno 10 pezzi di legna per iniziare la missione del faro (tu ne hai %d)...\n", p->magazzino.legna);
         faro=false;
     }
 
@@ -426,8 +426,11 @@ int eventoFaro(Partita *p, Casella *c){
             int tentativo[DIM_CODICE_FARO];
             leggiCodiceFaro(tentativo);
 
+            if(tentativo[0]==0) return 0;
+
             bool usatoSegreto[DIM_CODICE_FARO] = {false}, usatoTentativo[DIM_CODICE_FARO] = {false};
             int postoGiusto = 0, postoSbagliato = 0;
+
 
             for(int j=0;j<DIM_CODICE_FARO;j++){
                 if(tentativo[j]==p->codice_faro[j]){
@@ -439,7 +442,7 @@ int eventoFaro(Partita *p, Casella *c){
                 if(postoGiusto==DIM_CODICE_FARO){
                     c->evento_completato = true;
                     p->vittoria=true;
-                    printf("VITTORIA!\n"); //!!messaggio di vittoria con il giorno corrente e l'elenco dei naufraghi sopravvissuti
+                    printf("\n\nCombinazione corretta! Il lucchetto si sblocca e la lampada del faro si accende!\n\n"); 
                     return 1;
                 }
             }
@@ -461,7 +464,7 @@ int eventoFaro(Partita *p, Casella *c){
         }
 
         p->magazzino.legna = p->magazzino.legna - 10;
-        printf("**MISSIONE FALLITA** Sono terminati i tentativi e il meccanismo non si è sbloccato. Persi 10 pezzi di legna...\n");
+        printf("**MISSIONE FALLITA** Sono terminati i tentativi e il meccanismo non si e' sbloccato. Persi 10 pezzi di legna...\n");
         return 2;
 
     }else{

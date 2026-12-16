@@ -40,7 +40,7 @@ void rivelaMappa(Partita *p);
 
 /**
  * 
- * @brief Rende visibile la casella del faro. Da usare per il menu' trucchi.
+ * @brief Rende visibile la casella del faro. Da usare per il menu' trucchi e quando viene sbloccata la missione finale.
  * @param p Partita a cui fa riferimento la mappa
  * 
  */
@@ -49,7 +49,7 @@ void rivelaFaro(Partita *p);
 /**
  * 
  * @brief Fa muovere il simbolo del naufrago in spedizione (#) dopo aver letto il comando da tastiera (w,a,s,d o r).
- * @details Inoltre, aggiorna i passi fatti e cambia lo stato delle caselle calpestate in VISITATA, e gestisce direttamente COLLINA, SENTIERO E SORGENTE
+ * @details Inoltre, aggiorna i passi fatti e cambia lo stato delle caselle calpestate in RIVELATA e quelle con l'evento completato in VISITATA, e gestisce direttamente COLLINA, SENTIERO E SORGENTE
  * @param p Partita di riferimento
  * @param explorer Puntatore al naufrago in spedizione
  * @return true solo se il giocatore vince al faro, false in tutti gli altri casi

@@ -7,10 +7,10 @@
 #include <stdio.h>
 #include <time.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include "types.h"
 #include "map.h"
 #include "camp.h"
-#include "events.h"
 #include "utils.h"
 
 /**
@@ -20,7 +20,7 @@
 int main(void) {
 
     Partita p;
-    srand(time(NULL));
+    srand((unsigned int)time(NULL));
     pulisciSchermo();
     bool continua = true;
     while(continua){
